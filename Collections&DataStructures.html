@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAC109 · Collections &amp; Data Structures in C#</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#10172b; --card:#141d35; --card2:#18233f; --line:#26324f;
+  --text:#e6ebf5; --muted:#93a0bd; --accent:#7c8cff; --accent2:#22d3ee;
+  --green:#34d399; --red:#f87171; --yellow:#fbbf24; --pink:#f472b6; --purple:#a78bfa;
+  --code:#0d1426; --hover:#1d2a4d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:20px;line-height:1.65}
+code,pre,.mono{font-family:"Cascadia Code","JetBrains Mono",Consolas,"SF Mono",Menlo,monospace}
+
+/* ---------- Header ---------- */
+header{background:linear-gradient(120deg,#3b2bb8 0%,#6d28d9 45%,#be185d 100%);padding:22px 32px 18px;position:relative;overflow:hidden}
+header::after{content:"{ } [ ] < >";position:absolute;right:30px;top:6px;font-size:84px;opacity:.08;font-family:monospace;letter-spacing:8px}
+.course{font-size:16px;letter-spacing:2px;text-transform:uppercase;color:#ddd6fe;font-weight:600}
+header h1{margin:4px 0 2px;font-size:37.5px}
+header p{margin:0;color:#ede9fe;font-size:19px}
+
+/* ---------- Tabs ---------- */
+nav{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 20px;overflow-x:auto}
+nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:10px;cursor:pointer;font-size:17.5px;font-weight:600;white-space:nowrap;transition:.15s}
+nav button:hover{color:var(--text);background:var(--card)}
+nav button.active{color:#fff;background:var(--accent);box-shadow:0 4px 14px rgba(124,140,255,.35)}
+nav button.gui{border-color:var(--pink);color:var(--pink)}
+nav button.gui.active{background:var(--pink);color:#1a0b14}
+nav button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:middle;opacity:0}
+nav button.visited .dot{opacity:1}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:24px;max-width:1650px;margin:0 auto;padding:24px}
+main section{display:none;animation:fade .25s ease}
+main section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:35px;margin:0 0 6px}
+h3{font-size:25px;margin:28px 0 8px;color:#c7d2fe}
+.lead{color:var(--muted);font-size:21px;margin:0 0 18px}
+p{margin:8px 0}
+.inline{background:#1c2747;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.9em;color:#c4f1ff;font-family:Consolas,Menlo,monospace}
+
+/* ---------- Explanation panel ---------- */
+aside{position:sticky;top:70px;align-self:start;height:calc(100vh - 90px)}
+.explain{background:var(--card);border:1px solid var(--line);border-radius:16px;height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.explain-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--card2)}
+.explain-head b{font-size:19px}
+.pin{font-size:15px;color:var(--yellow);display:none}
+.pin.on{display:inline}
+.explain-body{padding:18px;overflow-y:auto;flex:1}
+.ex-where{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.ex-line{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:8px;padding:10px 12px;font-size:17px;white-space:pre-wrap;word-break:break-word;margin-bottom:14px}
+.ex-text{font-size:19.5px;line-height:1.65}
+.ex-text code{background:#1c2747;border-radius:4px;padding:1px 5px;color:#c4f1ff;font-size:.92em}
+.ex-takeaway{margin-top:18px;padding:12px 14px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);font-size:17.5px}
+.ex-takeaway b{color:var(--green)}
+.placeholder{color:var(--muted);text-align:center;padding:40px 10px}
+.placeholder .big{font-size:46px;margin-bottom:6px}
+.legend{font-size:16px;color:var(--muted);margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+
+/* ---------- Example cards ---------- */
+.example{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:18px 0 26px;overflow:hidden}
+.ex-top{padding:16px 20px 10px}
+.ex-top .tag{display:inline-block;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:20px;background:rgba(124,140,255,.15);color:var(--accent);margin-bottom:6px}
+.ex-top .tag.gui{background:rgba(244,114,182,.15);color:var(--pink)}
+.ex-top h4{margin:0;font-size:24px}
+.ex-top p{color:var(--muted);margin:4px 0 0;font-size:19px}
+.codebar{display:flex;justify-content:space-between;align-items:center;background:#0a1122;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 14px;font-size:15.5px;color:var(--muted)}
+.codebar .fname{font-family:Consolas,Menlo,monospace}
+.codebar .dots span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:16px;cursor:pointer;font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--accent);color:#fff}
+.btn.run{background:var(--green);color:#052e1c;border-color:var(--green)}
+.btn.run:hover{filter:brightness(1.1)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{background:#3a1520;border-color:#7f1d1d;color:#fecaca}
+.code{background:var(--code);padding:10px 0;overflow-x:auto;font-size:17.5px;line-height:1.7}
+.ln{display:flex;padding:0 14px 0 0;cursor:default;border-left:3px solid transparent;white-space:pre}
+.ln .num{width:44px;flex:none;text-align:right;padding-right:14px;color:#46557a;user-select:none}
+.ln .mark{width:10px;flex:none;color:var(--accent2);user-select:none}
+.ln.hoverable:hover,.ln.sel{background:var(--hover);border-left-color:var(--accent2)}
+.ln.sel{background:#243563}
+.ln.blank{min-height:1.7em}
+/* syntax colors */
+.k{color:#c792ea}.t{color:#ffcb6b}.s{color:#c3e88d}.c{color:#637096;font-style:italic}.n{color:#f78c6c}.m{color:#82aaff}.p{color:#89ddff}
+
+.terminal{background:#05080f;border-top:1px solid var(--line)}
+.term-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:15.5px;color:var(--muted)}
+.term-out{padding:4px 18px 16px;font-family:Consolas,Menlo,monospace;font-size:17.5px;color:#d1fae5;white-space:pre-wrap;min-height:30px}
+.term-out .hint{color:#4b5878;font-style:italic}
+.term-out .in{color:var(--yellow)}
+
+/* ---------- Generic cards / grids ---------- */
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h4{margin:0 0 4px;font-size:21px}
+.card p{margin:0;color:var(--muted);font-size:18px}
+.analogy{cursor:pointer;transition:.15s;position:relative}
+.analogy:hover{transform:translateY(-3px);border-color:var(--accent)}
+.analogy .icon{font-size:37.5px}
+.analogy .go{position:absolute;right:14px;top:14px;font-size:15px;color:var(--accent)}
+.callout{border-radius:12px;padding:14px 16px;margin:16px 0;font-size:19px;border:1px solid}
+.callout.info{background:rgba(34,211,238,.07);border-color:rgba(34,211,238,.35)}
+.callout.warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.4)}
+.callout.tip{background:rgba(52,211,153,.07);border-color:rgba(52,211,153,.35)}
+.callout b.h{display:block;margin-bottom:2px}
+.callout.info b.h{color:var(--accent2)}.callout.warn b.h{color:var(--yellow)}.callout.tip b.h{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:18px;margin:12px 0;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);color:#c7d2fe;font-size:16px;text-transform:uppercase;letter-spacing:.6px}
+tr:last-child td{border-bottom:none}
+td .yes{color:var(--green);font-weight:700}td .no{color:var(--red);font-weight:700}
+
+/* ---------- Visualizers ---------- */
+.viz{background:linear-gradient(180deg,#121b33,#0f172b);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:20px 0}
+.viz h4{margin:0 0 2px;font-size:22.5px}
+.viz .sub{color:var(--muted);font-size:17.5px;margin-bottom:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.controls input{background:var(--code);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:17.5px;width:120px;font-family:Consolas,Menlo,monospace}
+.controls input:focus{outline:none;border-color:var(--accent)}
+.boxes{display:flex;flex-wrap:wrap;gap:8px;min-height:86px;align-items:flex-end;padding:10px 0}
+.box{min-width:70px;text-align:center;animation:pop .25s ease}
+.box .val{background:var(--card2);border:2px solid var(--accent);border-radius:10px;padding:10px 8px;font-family:Consolas,Menlo,monospace;font-size:19px;transition:.2s}
+.box .idx{font-size:15px;color:var(--muted);margin-top:4px;font-family:Consolas,Menlo,monospace}
+.box.flash .val{background:var(--accent);color:#fff}
+.box.bad .val{border-color:var(--red);background:#3a1520}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.log{background:#05080f;border-radius:10px;padding:10px 14px;font-family:Consolas,Menlo,monospace;font-size:17px;max-height:150px;overflow-y:auto;border:1px solid var(--line)}
+.log div{padding:1px 0}
+.log .cs{color:#82aaff}.log .ok{color:var(--green)}.log .err{color:var(--red)}.log .info{color:var(--muted)}
+.stat{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:16px;margin-right:6px;font-family:Consolas,Menlo,monospace}
+.dict-table{width:auto;min-width:320px}
+.dict-table td{font-family:Consolas,Menlo,monospace}
+.dict-table tr.flash td{background:rgba(124,140,255,.25)}
+.sq{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stack-col{display:flex;flex-direction:column-reverse;gap:6px;min-height:230px;justify-content:flex-start;border:2px dashed var(--line);border-top:none;border-radius:0 0 12px 12px;padding:8px;width:200px;margin:0 auto}
+.stack-col .item{background:var(--purple);color:#1e1036;border-radius:8px;padding:8px;text-align:center;font-weight:700;animation:pop .25s}
+.stack-col .item.top{outline:3px solid #fff}
+.queue-row{display:flex;gap:6px;min-height:60px;align-items:center;border:2px dashed var(--line);border-left:none;border-right:none;padding:8px;overflow-x:auto}
+.queue-row .item{background:var(--accent2);color:#06262d;border-radius:8px;padding:8px 12px;font-weight:700;white-space:nowrap;animation:pop .25s}
+.queue-row .item.front{outline:3px solid #fff}
+.qlabels{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.set-bag{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;border:2px solid var(--green);border-radius:40px;padding:14px 20px;align-items:center}
+.set-bag .item{background:rgba(52,211,153,.18);border:1px solid var(--green);border-radius:20px;padding:4px 12px;font-family:Consolas,Menlo,monospace;animation:pop .25s}
+.set-bag .item.flash{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* ---------- GUI mock windows ---------- */
+.mockwrap{padding:18px 20px;background:#0a1122;border-top:1px solid var(--line)}
+.mocklabel{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.mock{background:#f3f4f6;color:#111827;border-radius:10px;max-width:440px;box-shadow:0 12px 30px rgba(0,0,0,.5);overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;font-size:17.5px}
+.mock.wide{max-width:680px}
+.mock .bar{background:#e5e7eb;padding:7px 12px;display:flex;align-items:center;gap:6px;font-size:16px;color:#374151;border-bottom:1px solid #d1d5db}
+.mock .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.mock .bar span{margin-left:8px}
+.mock .body{padding:16px;display:flex;flex-direction:column;gap:8px}
+.m-input{background:#fff;border:1px solid #9ca3af;border-radius:4px;padding:6px 8px;color:#6b7280;font-size:17px;width:100%;font-family:inherit}
+.m-btn{background:#e5e7eb;border:1px solid #d1d5db;border-radius:4px;padding:6px 12px;font-size:17px;cursor:pointer;color:#111827;font-family:inherit}
+.m-btn:hover{background:#d1d5db}
+.m-btn:disabled{color:#9ca3af;cursor:not-allowed}
+.m-list{background:#fff;border:1px solid #d1d5db;border-radius:4px;min-height:120px;max-height:170px;overflow-y:auto}
+.m-list div{padding:6px 10px;cursor:pointer}
+.m-list div:hover{background:#eef2ff}
+.m-list div.sel{background:#c7d2fe}
+.m-combo{background:#fff;border:1px solid #9ca3af;border-radius:4px;padding:6px 8px;display:flex;justify-content:space-between}
+.m-row{display:flex;gap:8px}
+.m-title{font-size:21px;font-weight:600}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.toggle button{background:transparent;border:none;color:var(--muted);padding:6px 12px;cursor:pointer;font-weight:600;font-size:16px}
+.toggle button.on{background:var(--pink);color:#1a0b14}
+
+/* ---------- Quiz ---------- */
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.q .qt{font-weight:600;margin-bottom:10px}
+.q .opts{display:grid;gap:8px}
+.q .opt{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;text-align:left;cursor:pointer;font-size:19px;font-family:inherit;transition:.15s}
+.q .opt:hover{border-color:var(--accent)}
+.q .opt.right{background:rgba(52,211,153,.15);border-color:var(--green)}
+.q .opt.wrong{background:rgba(248,113,113,.15);border-color:var(--red)}
+.q .fb{margin-top:10px;font-size:18px;display:none}
+.q .fb.show{display:block}
+.score{position:sticky;top:64px;z-index:5;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:inline-block;margin-bottom:8px;font-weight:700}
+.scen{display:grid;gap:10px}
+.scen .card{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:20px;padding:4px 12px;font-size:16px;cursor:pointer;font-family:Consolas,Menlo,monospace}
+.chip:hover{border-color:var(--accent)}
+.chip.right{background:rgba(52,211,153,.2);border-color:var(--green)}
+.chip.wrong{background:rgba(248,113,113,.2);border-color:var(--red)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+details summary{cursor:pointer;font-weight:600;color:#c7d2fe}
+.navfoot{display:flex;justify-content:space-between;margin:30px 0 10px}
+
+@media (max-width:1050px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  aside{position:fixed;left:0;right:0;bottom:0;top:auto;height:36vh;z-index:60;padding:0 8px 8px}
+  .explain{border-radius:16px 16px 0 0}
+  main{padding-bottom:38vh}
+  .sq{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="course">MAC109 · Introduction to Visual C# Programming · LaGuardia Community College</div>
+  <h1>Collections &amp; Data Structures in C#</h1>
+  <p>Store many values in one variable, organize them the right way, and power your GUI apps with them.</p>
+</header>
+
+<nav id="tabs"></nav>
+
+<div class="layout">
+<main id="main">
+
+<!-- =============== 1. INTRO =============== -->
+<section id="intro">
+  <h2>What is a collection?</h2>
+  <p class="lead">A <b>collection</b> is a single variable that holds <b>many values</b>. A <b>data structure</b> is the way those values are organized inside it: in a row, in a line, in a pile, or by label.</p>
+
+  <div class="callout info"><b class="h">How to use this lecture</b>
+  Hover over <b>any line of code</b> and a detailed explanation appears in the panel on the right. <b>Click</b> a line to pin it. Lines marked with <span style="color:var(--accent2)">●</span> hold the key ideas. Before pressing <b>▶ Run</b>, try to predict the output.</div>
+
+  <div class="example" data-ex="intro1"></div>
+
+  <h3>Six collections, six everyday analogies</h3>
+  <p>Click a card to jump to its tab.</p>
+  <div class="grid g3">
+    <div class="card analogy" data-go="arrays"><span class="go">open →</span><div class="icon">🥚</div><h4>Array</h4><p>An <b>egg carton</b>. It has a fixed number of numbered slots that can never grow.</p></div>
+    <div class="card analogy" data-go="lists"><span class="go">open →</span><div class="icon">📝</div><h4>List&lt;T&gt;</h4><p>A <b>shopping list</b>. You can keep adding, inserting and crossing items off.</p></div>
+    <div class="card analogy" data-go="dicts"><span class="go">open →</span><div class="icon">📇</div><h4>Dictionary&lt;K,V&gt;</h4><p>Your <b>phone contacts</b>. You look up a value (a number) by its key (a name).</p></div>
+    <div class="card analogy" data-go="stackqueue"><span class="go">open →</span><div class="icon">🧍‍♂️🧍‍♀️</div><h4>Queue&lt;T&gt;</h4><p>The <b>line at the registrar</b>. The first person in is the first person served.</p></div>
+    <div class="card analogy" data-go="stackqueue"><span class="go">open →</span><div class="icon">🍽️</div><h4>Stack&lt;T&gt;</h4><p>A <b>stack of plates</b>. You always take the plate on top, which is the last one added.</p></div>
+    <div class="card analogy" data-go="sets"><span class="go">open →</span><div class="icon">🎟️</div><h4>HashSet&lt;T&gt;</h4><p>A <b>guest list with a bouncer</b>. Each name gets in only once.</p></div>
+  </div>
+
+  <h3>Where do they live?</h3>
+  <p>Arrays are built into the C# language. All the others live in the namespace <span class="inline">System.Collections.Generic</span>, so programs that use them start with:</p>
+  <div class="example" data-ex="intro2"></div>
+
+  <div class="callout tip"><b class="h">What does &lt;T&gt; mean?</b>
+  <span class="inline">T</span> stands for <b>Type</b>. When you write <span class="inline">List&lt;string&gt;</span> you get a list that only accepts strings, and <span class="inline">List&lt;int&gt;</span> only accepts integers. These are called <b>generic</b> collections. C# checks the type for you, so you can't accidentally put a number into a list of names.</div>
+</section>
+
+<!-- =============== 2. ARRAYS =============== -->
+<section id="arrays">
+  <h2>Arrays: fixed-size rows of values</h2>
+  <p class="lead">An array stores a <b>fixed number</b> of values of the <b>same type</b>, side by side. Each value has a position number called an <b>index</b>, starting at <b>0</b>.</p>
+
+  <div class="viz" id="vizArray"></div>
+
+  <div class="example" data-ex="arr1"></div>
+  <div class="example" data-ex="arr2"></div>
+  <div class="example" data-ex="arr3"></div>
+  <div class="example" data-ex="arr4"></div>
+  <div class="example" data-ex="arr5"></div>
+
+  <div class="callout warn"><b class="h">Most common array bug</b>
+  An array of size <b>5</b> has indexes <b>0 to 4</b>. Using <span class="inline">scores[5]</span> crashes with <span class="inline">IndexOutOfRangeException</span>. In loops, always write <span class="inline">i &lt; scores.Length</span>, never <span class="inline">i &lt;= scores.Length</span>.</div>
+</section>
+
+<!-- =============== 3. LISTS =============== -->
+<section id="lists">
+  <h2>List&lt;T&gt;: the flexible, growing array</h2>
+  <p class="lead">A <span class="inline">List&lt;T&gt;</span> works like an array with indexes starting at 0, but it <b>grows and shrinks automatically</b>. It's the collection you'll use most often.</p>
+
+  <table>
+    <tr><th></th><th>Array <span class="inline">int[]</span></th><th>List <span class="inline">List&lt;int&gt;</span></th></tr>
+    <tr><td>Size</td><td>Fixed when created</td><td>Grows/shrinks automatically</td></tr>
+    <tr><td>How many items?</td><td><span class="inline">.Length</span></td><td><span class="inline">.Count</span></td></tr>
+    <tr><td>Add an item</td><td><span class="no">Not possible</span></td><td><span class="inline">.Add(x)</span>, <span class="inline">.Insert(i, x)</span></td></tr>
+    <tr><td>Remove an item</td><td><span class="no">Not possible</span></td><td><span class="inline">.Remove(x)</span>, <span class="inline">.RemoveAt(i)</span></td></tr>
+    <tr><td>Best for</td><td>Data whose size never changes (days of the week)</td><td>Data that changes (students, orders, cart items)</td></tr>
+  </table>
+
+  <div class="viz" id="vizList"></div>
+
+  <div class="example" data-ex="list1"></div>
+  <div class="example" data-ex="list2"></div>
+  <div class="example" data-ex="list3"></div>
+  <div class="example" data-ex="list4"></div>
+  <div class="example" data-ex="list5"></div>
+</section>
+
+<!-- =============== 4. DICTIONARIES =============== -->
+<section id="dicts">
+  <h2>Dictionary&lt;TKey, TValue&gt;: look things up by key</h2>
+  <p class="lead">A dictionary stores <b>key → value</b> pairs. Instead of asking "what's at index 2?", you ask "what's the value for key <b>1002</b>?" and get the answer instantly, without a loop.</p>
+
+  <div class="grid g2">
+    <div class="card"><h4>🔑 Keys</h4><p>Must be <b>unique</b>, like student IDs, usernames or product codes. You use the key to find a value.</p></div>
+    <div class="card"><h4>📦 Values</h4><p>Can repeat. A value is the information stored under a key, such as a name, an age, a price or even a whole Student object.</p></div>
+  </div>
+
+  <div class="viz" id="vizDict"></div>
+
+  <div class="example" data-ex="dict1"></div>
+  <div class="example" data-ex="dict2"></div>
+  <div class="example" data-ex="dict3"></div>
+  <div class="example" data-ex="dict4"></div>
+</section>
+
+<!-- =============== 5. STACK & QUEUE =============== -->
+<section id="stackqueue">
+  <h2>Queue&lt;T&gt; and Stack&lt;T&gt;: order matters</h2>
+  <p class="lead">Both hold items in order, but they <b>remove</b> items from opposite ends. A Queue takes from the front (<b>FIFO</b>: First-In, First-Out). A Stack takes from the top (<b>LIFO</b>: Last-In, First-Out).</p>
+
+  <div class="viz" id="vizSQ"></div>
+
+  <table>
+    <tr><th>Action</th><th>Queue&lt;T&gt; (line)</th><th>Stack&lt;T&gt; (plates)</th></tr>
+    <tr><td>Add</td><td><span class="inline">Enqueue(x)</span> to the back</td><td><span class="inline">Push(x)</span> onto the top</td></tr>
+    <tr><td>Remove &amp; return</td><td><span class="inline">Dequeue()</span> from the front</td><td><span class="inline">Pop()</span> from the top</td></tr>
+    <tr><td>Look without removing</td><td><span class="inline">Peek()</span> at the front</td><td><span class="inline">Peek()</span> at the top</td></tr>
+    <tr><td>Real uses</td><td>Print jobs, customer service, food orders</td><td>Undo button, browser Back button, matching brackets</td></tr>
+  </table>
+
+  <div class="example" data-ex="q1"></div>
+  <div class="example" data-ex="s1"></div>
+  <div class="example" data-ex="s2"></div>
+
+  <div class="callout warn"><b class="h">Careful</b>
+  Calling <span class="inline">Dequeue()</span>, <span class="inline">Pop()</span> or <span class="inline">Peek()</span> on an <b>empty</b> queue or stack crashes with <span class="inline">InvalidOperationException</span>. Check <span class="inline">.Count &gt; 0</span> first.</div>
+</section>
+
+<!-- =============== 6. HASHSET =============== -->
+<section id="sets">
+  <h2>HashSet&lt;T&gt;: unique items only</h2>
+  <p class="lead">A <span class="inline">HashSet&lt;T&gt;</span> refuses duplicates automatically and can answer "is this item in here?" extremely fast. It has <b>no indexes</b>, so there's no <span class="inline">set[0]</span>.</p>
+
+  <div class="viz" id="vizSet"></div>
+
+  <div class="example" data-ex="h1"></div>
+  <div class="example" data-ex="h2"></div>
+</section>
+
+<!-- =============== 7. CHOOSING =============== -->
+<section id="choose">
+  <h2>Choosing the right collection</h2>
+  <p class="lead">Every collection is good at something. Picking the right one makes your code shorter, faster and easier to read.</p>
+
+  <table>
+    <tr><th>Collection</th><th>Keeps order?</th><th>Index [i]?</th><th>Duplicates?</th><th>Size</th><th>Use it when…</th></tr>
+    <tr><td><span class="inline">T[]</span> Array</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td>Fixed</td><td>The number of items is known and never changes</td></tr>
+    <tr><td><span class="inline">List&lt;T&gt;</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td>Grows</td><td>You need a general-purpose, changing list (the default choice)</td></tr>
+    <tr><td><span class="inline">Dictionary&lt;K,V&gt;</span></td><td>Not guaranteed</td><td>By <b>key</b></td><td>Keys: <span class="no">No</span></td><td>Grows</td><td>You look things up by an ID, name or code</td></tr>
+    <tr><td><span class="inline">Queue&lt;T&gt;</span></td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td><td>Grows</td><td>Items are processed in arrival order (first come, first served)</td></tr>
+    <tr><td><span class="inline">Stack&lt;T&gt;</span></td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td><td>Grows</td><td>The most recent item matters most (undo, back)</td></tr>
+    <tr><td><span class="inline">HashSet&lt;T&gt;</span></td><td>Not guaranteed</td><td><span class="no">No</span></td><td><span class="no">No</span></td><td>Grows</td><td>Items must be unique, or you often ask "is X in here?"</td></tr>
+  </table>
+
+  <h3>Speed in plain English</h3>
+  <div class="grid g2">
+    <div class="card"><h4>⚡ Instant (no matter how big)</h4><p><span class="inline">array[i]</span>, <span class="inline">list[i]</span>, <span class="inline">dict[key]</span>, <span class="inline">set.Contains(x)</span>, <span class="inline">Push/Pop</span>, <span class="inline">Enqueue/Dequeue</span></p></div>
+    <div class="card"><h4>🐢 Slower as it grows (checks items one by one)</h4><p><span class="inline">list.Contains(x)</span>, <span class="inline">list.IndexOf(x)</span>, <span class="inline">list.Remove(x)</span>, <span class="inline">list.Insert(0, x)</span>. With 1 million students, a List search may check 1 million items, while a Dictionary finds the student right away.</p></div>
+  </div>
+
+  <h3>🎯 Challenge: pick the best collection</h3>
+  <p>Click the collection you think fits best.</p>
+  <div class="scen" id="scenarios"></div>
+</section>
+
+<!-- =============== 8. GUI =============== -->
+<section id="gui">
+  <h2>🖥️ Collections in GUI Development</h2>
+  <p class="lead">Everything you learned in the console also powers the windows you build with Avalonia. Lists of students, drop-down menus, search boxes and Undo buttons are all collections underneath.</p>
+
+  <div class="callout info"><b class="h">Same project setup as our labs</b>
+  <b>Program.cs</b> is the engine: copy it once and never touch it. Every example below is a <b>complete MainWindow.cs</b> written entirely in C# (no XAML). Replace your MainWindow.cs with it and press <b>Run</b>.</div>
+
+  <h3>Where each collection appears in a GUI</h3>
+  <table>
+    <tr><th>Collection</th><th>GUI job</th><th>Example in our Student Management app</th></tr>
+    <tr><td>Array</td><td>Fixed choices in a ComboBox</td><td>Majors: "Computer Science", "Mathematics", …</td></tr>
+    <tr><td>List&lt;T&gt;</td><td>Data that doesn't need live display; <span class="inline">panel.Children</span> is a list of controls</td><td>Building the form: <span class="inline">form.Children.Add(txtName)</span></td></tr>
+    <tr><td><b>ObservableCollection&lt;T&gt;</b></td><td>Data shown in a ListBox that <b>updates live</b></td><td>The student list on the right side of the window</td></tr>
+    <tr><td>Dictionary&lt;K,V&gt;</td><td>Fast search and duplicate-ID check</td><td>"Find by ID" box and "ID already exists" error</td></tr>
+    <tr><td>Stack&lt;T&gt;</td><td>Undo / Back buttons</td><td>Undo the last deleted student</td></tr>
+    <tr><td>Queue&lt;T&gt;</td><td>Process in order</td><td>Pending requests or notifications, shown one at a time</td></tr>
+    <tr><td>HashSet&lt;T&gt;</td><td>Unique selections</td><td>Selected tags or courses with no repeats</td></tr>
+  </table>
+
+  <div class="example" data-ex="g1"></div>
+
+  <h3>The big idea: why ObservableCollection?</h3>
+  <p>A ListBox reads its <span class="inline">ItemsSource</span> once. A plain <span class="inline">List&lt;T&gt;</span> stays silent when you add to it, so the ListBox never finds out. An <span class="inline">ObservableCollection&lt;T&gt;</span> has the same methods as a List (<span class="inline">Add</span>, <span class="inline">Remove</span>, <span class="inline">Count</span>, <span class="inline">[i]</span>), but it <b>announces every change</b>, and the ListBox redraws itself.</p>
+
+  <div class="example" data-ex="g2"></div>
+  <div class="example" data-ex="g3"></div>
+  <div class="example" data-ex="g4"></div>
+
+  <div class="callout tip"><b class="h">Connect this to your semester project</b>
+  Whatever your domain (Library, Restaurant, Hotel, Banking, Inventory), the pattern is the same. Use an <b>ObservableCollection</b> for what the user sees, a <b>Dictionary</b> to find items by ID, and a <b>Stack</b> if you want Undo.</div>
+</section>
+
+<!-- =============== 9. PRACTICE =============== -->
+<section id="practice">
+  <h2>✅ Practice &amp; Quick Check</h2>
+  <p class="lead">Answer the questions to check your understanding. Then try the two exercises in VS Code before opening the solutions.</p>
+  <div class="score" id="score">Score: 0 / 0</div>
+  <div id="quiz"></div>
+
+  <h3>Exercise 1: Grade Book (List&lt;int&gt;)</h3>
+  <p>Store five exam scores in a <span class="inline">List&lt;int&gt;</span>: 88, 72, 95, 60, 81. Print the highest, the lowest and the average (one decimal).</p>
+  <details><summary>Show solution</summary><div class="example" data-ex="e1"></div></details>
+
+  <h3>Exercise 2: Phone Book (Dictionary)</h3>
+  <p>Create a <span class="inline">Dictionary&lt;string, string&gt;</span> with three names and phone numbers. Look up "John" and "Carlos" safely with <span class="inline">TryGetValue</span>.</p>
+  <details><summary>Show solution</summary><div class="example" data-ex="e2"></div></details>
+
+  <h3>Exercise 3 (GUI challenge)</h3>
+  <p>Add a <b>Clear All</b> button to the Delete &amp; Undo app from the GUI tab. Before clearing, push every name onto the undo stack so that Undo can bring them back one at a time.</p>
+</section>
+
+<div class="navfoot"><button class="btn" id="prevBtn">← Previous</button><button class="btn primary" id="nextBtn">Next →</button></div>
+</main>
+
+<aside>
+  <div class="explain">
+    <div class="explain-head"><b>🔍 Line Explanation</b><span class="pin" id="pin">📌 pinned (click line again to unpin)</span></div>
+    <div class="explain-body" id="explainBody">
+      <div class="placeholder"><div class="big">👈</div>Hover over any line of code<br>to see what it does and why.</div>
+      <div class="legend"><span style="color:var(--accent2)">●</span> = key line with a detailed explanation<br>Click a line to pin its explanation.<br>Use ← → keys to switch tabs.</div>
+    </div>
+  </div>
+</aside>
+</div>
+
+<script>
+/* =====================================================================
+   EXAMPLES  —  each line may end with  //## explanation
+   [[text]] inside an explanation is shown as inline code.
+   ===================================================================== */
+const EX = {};
+
+EX.intro1 = {
+title: "Why we need collections",
+desc: "Compare 3 separate variables with one array. Imagine doing the first approach for 30 students!",
+takeaway: "A collection replaces many variables with one, and a loop replaces many repeated lines with one.",
+code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        // Without a collection: one variable per student
+        string student1 = "Amina";  //## Every new student needs a brand-new variable. For 30 students you would need 30 variables, each with its own name.
+        string student2 = "John";
+        string student3 = "Maria";
+        Console.WriteLine(student1);
+        Console.WriteLine(student2);
+        Console.WriteLine(student3);  //## Each variable also needs its own print line. This approach does not scale: adding a student means editing code in several places.
+
+        // With a collection: one variable holds them all
+        string[] students = { "Amina", "John", "Maria" };  //## ONE variable, MANY values. The [[[]]] after [[string]] means "array of strings". Adding a 4th student is just adding it inside the braces.
+        foreach (string s in students)  //## ONE loop prints them all, whether there are 3 students or 3,000. [[s]] holds the current student on each pass.
+        {
+            Console.WriteLine(s);
+        }
+    }
+}`,
+output: `Amina
+John
+Maria
+Amina
+John
+Maria`
+};
+
+EX.intro2 = {
+title: "The using line for collections",
+desc: "Every program that uses List, Dictionary, Queue, Stack or HashSet needs this line at the top.",
+takeaway: "Forgetting using System.Collections.Generic; gives the error: 'The type or namespace name List<> could not be found'.",
+code: `using System;
+using System.Collections.Generic;  //## This line unlocks [[List<T>]], [[Dictionary<TKey,TValue>]], [[Queue<T>]], [[Stack<T>]] and [[HashSet<T>]]. Without it, C# does not recognize those names.
+
+class Program
+{
+    static void Main()
+    {
+        List<string> names = new List<string>();  //## Possible only because of the using line above. Read it as: "a List of strings called names, created empty".
+        names.Add("Amina");
+        Console.WriteLine("Names stored: " + names.Count);  //## [[Count]] tells you how many items are in the list right now.
+    }
+}`,
+output: `Names stored: 1`
+};
+
+/* ---------------- ARRAYS ---------------- */
+EX.arr1 = {
+title: "Declaring, filling and reading an array",
+desc: "Two ways to create an array, plus reading values by index.",
+takeaway: "Index = position number starting at 0. The last index is always Length - 1.",
+code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] scores = new int[3];  //## Creates an array with exactly 3 integer slots. Read [[int[]]] as "array of int". [[new int[3]]] reserves 3 slots, and every slot starts at [[0]]. The size can NEVER change later.
+        scores[0] = 85;  //## [[scores[0]]] is the FIRST slot. C# arrays are zero-based: counting starts at 0, not 1.
+        scores[1] = 92;  //## Store 92 in the second slot (index 1).
+        scores[2] = 78;  //## Index 2 is the LAST slot, because a size of 3 gives indexes 0, 1 and 2.
+
+        string[] names = { "Amina", "John", "Maria" };  //## Shortcut: create AND fill in one step. C# counts the values (3) and sets the size for you.
+
+        Console.WriteLine("First score: " + scores[0]);  //## Reading uses the same [[[index]]] syntax as writing.
+        Console.WriteLine("Last name: " + names[2]);
+        Console.WriteLine("Array size: " + scores.Length);  //## [[.Length]] is the number of slots. It's a property, so there are no parentheses.
+    }
+}`,
+output: `First score: 85
+Last name: Maria
+Array size: 3`
+};
+
+EX.arr2 = {
+title: "Looping with for: total and average",
+desc: "The classic pattern: walk through every index, keep a running total.",
+takeaway: "Use for when you need the index number. Use (double) before dividing to keep decimals.",
+code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] scores = { 85, 92, 78, 64, 99 };
+        int total = 0;  //## The accumulator starts at 0 and grows as we add each score.
+
+        for (int i = 0; i < scores.Length; i++)  //## [[i]] takes the values 0, 1, 2, 3, 4. The condition [[i < scores.Length]] (5) stops the loop before it goes past the last index.
+        {
+            Console.WriteLine("Score #" + (i + 1) + ": " + scores[i]);  //## [[(i + 1)]] gives human-friendly numbering (1 to 5) while the real index stays 0 to 4. The parentheses make C# add numbers first instead of gluing text.
+            total = total + scores[i];  //## Running total: add the current score to everything so far.
+        }
+
+        double average = (double)total / scores.Length;  //## Casting [[total]] to [[double]] BEFORE dividing gives 83.6. Without the cast, [[418 / 5]] is integer division and gives 83, losing the decimals.
+        Console.WriteLine("Total: " + total);
+        Console.WriteLine("Average: " + average);
+    }
+}`,
+output: `Score #1: 85
+Score #2: 92
+Score #3: 78
+Score #4: 64
+Score #5: 99
+Total: 418
+Average: 83.6`
+};
+
+EX.arr3 = {
+title: "Looping with foreach: greet everyone and find the maximum",
+desc: "foreach is simpler when you only need the values, not their positions.",
+takeaway: "Finding a max: start with the first item, then replace it whenever you see something bigger.",
+code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        string[] students = { "Amina", "John", "Maria", "Youssef" };
+
+        foreach (string name in students)  //## Read it as: "for each string, call it [[name]], in students". There's no index to manage, so you can't go out of range.
+        {
+            Console.WriteLine("Hello, " + name + "!");
+        }
+
+        int[] temps = { 72, 65, 80, 58, 77 };
+        int highest = temps[0];  //## Assume the first value is the highest, then try to beat it. Starting at 0 would fail if every number were negative.
+
+        foreach (int t in temps)
+        {
+            if (t > highest)  //## Is this one bigger than the best so far? If so, it becomes the new highest.
+            {
+                highest = t;
+            }
+        }
+        Console.WriteLine("Highest temperature: " + highest);
+    }
+}`,
+output: `Hello, Amina!
+Hello, John!
+Hello, Maria!
+Hello, Youssef!
+Highest temperature: 80`
+};
+
+EX.arr4 = {
+title: "Built-in Array helpers: Sort, Reverse, IndexOf",
+desc: "The Array class gives you ready-made tools, so you don't have to write the loops yourself.",
+takeaway: "IndexOf returns -1 when the item isn't found. Always check for -1 before using the result as an index.",
+code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] numbers = { 42, 7, 19, 88, 3 };
+
+        Array.Sort(numbers);  //## Sorts the array IN PLACE (the original array changes) from smallest to largest: 3, 7, 19, 42, 88.
+        Console.WriteLine("Sorted: " + string.Join(", ", numbers));  //## [[string.Join(", ", numbers)]] glues every item into one string with [[", "]] between them. It's the easiest way to print a whole collection.
+
+        Array.Reverse(numbers);  //## Flips the order: 88, 42, 19, 7, 3. Sort followed by Reverse gives largest to smallest.
+        Console.WriteLine("Reversed: " + string.Join(", ", numbers));
+
+        int position = Array.IndexOf(numbers, 19);  //## Searches for 19 and returns its index (2), or -1 if it isn't found.
+        Console.WriteLine("19 is at index " + position);
+        Console.WriteLine("Index of 50: " + Array.IndexOf(numbers, 50));  //## 50 isn't in the array, so the result is -1.
+
+        // numbers[5] = 10;  //## This line is commented out on purpose. Valid indexes are 0 to 4, so index 5 doesn't exist and running it would crash with [[IndexOutOfRangeException]].
+    }
+}`,
+output: `Sorted: 3, 7, 19, 42, 88
+Reversed: 88, 42, 19, 7, 3
+19 is at index 2
+Index of 50: -1`
+};
+
+EX.arr5 = {
+title: "2D arrays: a grade table",
+desc: "A two-dimensional array is like a spreadsheet: rows and columns.",
+takeaway: "grid[row, col] reads one cell. GetLength(0) = rows, GetLength(1) = columns.",
+code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[,] grades = { { 90, 85, 77 }, { 68, 94, 88 } };  //## [[int[,]]] is a 2D array. Here it has 2 rows (students) and 3 columns (exams). Each inner [[{ }]] is one row.
+        string[] names = { "Amina", "John" };
+
+        for (int row = 0; row < grades.GetLength(0); row++)  //## [[GetLength(0)]] = the number of rows (2). The outer loop visits each student.
+        {
+            int sum = 0;
+            for (int col = 0; col < grades.GetLength(1); col++)  //## [[GetLength(1)]] = the number of columns (3). The inner loop visits each exam of the current student.
+            {
+                sum = sum + grades[row, col];  //## Access one cell with [[[row, col]]], like a spreadsheet cell such as B2.
+            }
+            Console.WriteLine(names[row] + " average: " + (sum / 3.0).ToString("0.00"));  //## Dividing by [[3.0]] (a double) keeps decimals. [[ToString("0.00")]] always shows two decimal places.
+        }
+    }
+}`,
+output: `Amina average: 84.00
+John average: 83.33`
+};
+
+/* ---------------- LISTS ---------------- */
+EX.list1 = {
+title: "Creating a List and adding items",
+desc: "Start empty, add as you go, and the list grows automatically.",
+takeaway: "List<T> = array + the ability to grow. Use .Count, not .Length.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        List<string> courses = new List<string>();  //## Creates an EMPTY list that only accepts strings. [[<string>]] is the type parameter. Unlike an array, there's no size to choose.
+        courses.Add("MAC109");  //## [[Add]] puts the item at the END of the list, and the list grows by one.
+        courses.Add("MAT115");
+        courses.Add("ENG101");
+
+        Console.WriteLine("Number of courses: " + courses.Count);  //## Lists use [[.Count]] where arrays use [[.Length]]. Mixing them up is a very common compile error.
+        Console.WriteLine("First course: " + courses[0]);  //## Indexing works exactly like arrays: zero-based, square brackets.
+
+        courses[2] = "ENG102";  //## Replace an existing item by index. This does NOT add a new item, so Count stays 3.
+
+        foreach (string c in courses)
+        {
+            Console.WriteLine("- " + c);
+        }
+    }
+}`,
+output: `Number of courses: 3
+First course: MAC109
+- MAC109
+- MAT115
+- ENG102`
+};
+
+EX.list2 = {
+title: "Insert, Remove, RemoveAt, Contains, IndexOf, Clear",
+desc: "The everyday List toolbox. Hover each line to follow the list as it changes.",
+takeaway: "Remove(x) removes by VALUE; RemoveAt(i) removes by POSITION.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        List<int> ids = new List<int> { 1001, 1002, 1003 };  //## Collection initializer: create the list AND fill it in one step. The list is now: 1001, 1002, 1003.
+
+        ids.Insert(0, 1000);  //## [[Insert(index, value)]] puts 1000 at position 0, and every later item shifts right. List: 1000, 1001, 1002, 1003.
+        ids.Remove(1002);  //## [[Remove(value)]] deletes the first item EQUAL to 1002. It returns true if something was removed. List: 1000, 1001, 1003.
+        ids.RemoveAt(0);  //## [[RemoveAt(index)]] deletes whatever is at POSITION 0 (that's 1000). List: 1001, 1003.
+
+        Console.WriteLine("List: " + string.Join(", ", ids));
+        Console.WriteLine("Contains 1003? " + ids.Contains(1003));  //## [[Contains]] returns true or false. C# prints booleans as [[True]] and [[False]].
+        Console.WriteLine("Index of 1003: " + ids.IndexOf(1003));  //## The position of 1003 is now 1, because items shifted after the removals.
+
+        ids.Clear();  //## Removes everything. The list still exists, but now it's empty.
+        Console.WriteLine("Count after Clear: " + ids.Count);
+    }
+}`,
+output: `List: 1001, 1003
+Contains 1003? True
+Index of 1003: 1
+Count after Clear: 0`
+};
+
+EX.list3 = {
+title: "Filling a List from user input",
+desc: "Lists are perfect when you don't know in advance how many items the user will type.",
+takeaway: "When the number of items is unknown, an array can't help you. A List can.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        List<string> names = new List<string>();
+        Console.WriteLine("Enter student names (empty line to stop):");
+
+        string input = Console.ReadLine() ?? "";  //## [[Console.ReadLine()]] reads one line typed by the user. [[?? ""]] means "if nothing was read (null), use an empty string instead", which keeps the loop safe.
+        while (input != "")  //## Keep going until the user presses Enter on an empty line.
+        {
+            names.Add(input);  //## The list grows by one each time. It could hold 2 names or 200.
+            input = Console.ReadLine() ?? "";  //## Read the next line. Without this, the loop would never end.
+        }
+
+        names.Sort();  //## [[List.Sort()]] sorts the list in place, alphabetically for strings and smallest-first for numbers.
+        Console.WriteLine("You entered " + names.Count + " students (sorted):");
+        for (int i = 0; i < names.Count; i++)  //## Same for-loop pattern as arrays, but the limit is [[names.Count]].
+        {
+            Console.WriteLine((i + 1) + ". " + names[i]);
+        }
+    }
+}`,
+output: `Enter student names (empty line to stop):
+>Maria
+>Amina
+>John
+>
+You entered 3 students (sorted):
+1. Amina
+2. John
+3. Maria`
+};
+
+EX.list4 = {
+title: "A List of objects: List<Student>",
+desc: "This is the exact idea behind our Student Management app: a list where each item is a whole Student.",
+takeaway: "Collections can hold objects, not just numbers and strings. Use the dot (s.Name) to reach each object's data.",
+code: `using System;
+using System.Collections.Generic;
+
+class Student  //## A class describing ONE student. Each Student object will be one item in the list. Same idea as Student.cs in our app.
+{
+    public string Name { get; set; }  //## An auto-property: data each Student carries. [[{ get; set; }]] means other code can read and change it.
+    public string Id { get; set; }
+    public int Age { get; set; }
+
+    public Student(string name, string id, int age)  //## The constructor runs when we write [[new Student(...)]]. It copies the arguments into the properties.
+    {
+        Name = name;
+        Id = id;
+        Age = age;
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        List<Student> students = new List<Student>();  //## A list whose items are Student objects. In the GUI version, this becomes an ObservableCollection<Student>.
+        students.Add(new Student("Amina Benali", "1001", 20));  //## [[new Student(...)]] builds the object, and [[Add]] stores it in the list, all in one line.
+        students.Add(new Student("John Smith", "1002", 22));
+        students.Add(new Student("Maria Garcia", "1003", 19));
+
+        foreach (Student s in students)  //## Each pass gives us one whole Student object in [[s]].
+        {
+            Console.WriteLine(s.Id + " | " + s.Name + " | " + s.Age);  //## The dot reaches into the object: [[s.Id]], [[s.Name]], [[s.Age]].
+        }
+
+        Student oldest = students[0];
+        int totalAge = 0;
+        foreach (Student s in students)
+        {
+            if (s.Age > oldest.Age)  //## Compare one property while keeping the whole object, so we remember WHO is oldest and not just the age.
+            {
+                oldest = s;
+            }
+            totalAge = totalAge + s.Age;
+        }
+        Console.WriteLine("Oldest: " + oldest.Name);
+        Console.WriteLine("Average age: " + ((double)totalAge / students.Count).ToString("0.0"));  //## 61 / 3 = 20.33..., and [[ToString("0.0")]] rounds the display to 20.3.
+    }
+}`,
+output: `1001 | Amina Benali | 20
+1002 | John Smith | 22
+1003 | Maria Garcia | 19
+Oldest: John Smith
+Average age: 20.3`
+};
+
+EX.list5 = {
+title: "Removing items safely while looping",
+desc: "A classic trap and how to avoid it.",
+takeaway: "Never Add/Remove inside a foreach over the same list. Use a backwards for loop instead.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        List<int> ages = new List<int> { 19, 22, 17, 25, 16, 20 };
+
+        // Remove every age under 18, looping BACKWARDS
+        for (int i = ages.Count - 1; i >= 0; i--)  //## Start at the LAST index and move toward 0. Removing an item shifts only the items AFTER it, which we've already checked, so nothing gets skipped.
+        {
+            if (ages[i] < 18)
+            {
+                ages.RemoveAt(i);  //## Safe here because we're going backwards.
+            }
+        }
+        Console.WriteLine("Adults: " + string.Join(", ", ages));
+
+        // foreach (int a in ages) { ages.Remove(a); }  //## DON'T do this. Changing a list inside a foreach over the same list crashes with [[InvalidOperationException: Collection was modified]].
+    }
+}`,
+output: `Adults: 19, 22, 25, 20`
+};
+
+/* ---------------- DICTIONARIES ---------------- */
+EX.dict1 = {
+title: "Creating a Dictionary and looking up values",
+desc: "Country → capital. The key is what you know; the value is what you want.",
+takeaway: "dict[key] = value adds OR replaces. dict.Add(key, value) only adds, and it crashes if the key exists.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Dictionary<string, string> capitals = new Dictionary<string, string>();  //## Two type parameters: [[<KeyType, ValueType>]]. Here both are strings: country name → capital city.
+        capitals.Add("Morocco", "Rabat");  //## [[Add(key, value)]] stores one pair. "Morocco" is the key, and "Rabat" is its value.
+        capitals.Add("USA", "Washington, D.C.");
+        capitals["Japan"] = "Tokyo";  //## Indexer assignment ADDS the key if it's new, or REPLACES the value if the key already exists. It never crashes.
+
+        Console.WriteLine("Capital of Morocco: " + capitals["Morocco"]);  //## Look up by key with square brackets. It's instant, with no loop and no searching.
+        Console.WriteLine("Entries: " + capitals.Count);  //## [[Count]] = the number of key/value pairs.
+
+        // capitals.Add("USA", "New York");  //## Commented out because "USA" already exists. Keys must be unique, so [[Add]] would crash with [[ArgumentException]].
+    }
+}`,
+output: `Capital of Morocco: Rabat
+Entries: 3`
+};
+
+EX.dict2 = {
+title: "Safe lookups: ContainsKey and TryGetValue",
+desc: "Reading a key that doesn't exist crashes. Here are the two safe ways.",
+takeaway: "Always check before reading a key that might be missing, or use TryGetValue.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Dictionary<string, int> ageById = new Dictionary<string, int>
+        {
+            { "1001", 20 },  //## Initializer syntax: each [[{ key, value }]] is one pair. Student ID → age.
+            { "1002", 22 },
+            { "1003", 19 }
+        };
+
+        string search = "1002";
+        if (ageById.ContainsKey(search))  //## Option 1: ask first. [[ContainsKey]] returns true or false and never crashes.
+        {
+            Console.WriteLine("Student " + search + " is " + ageById[search]);  //## Safe to read now, because we know the key exists.
+        }
+
+        int age;
+        if (ageById.TryGetValue("9999", out age))  //## Option 2: check AND read in one step. It returns true and fills [[age]] if found, or returns false (and [[age]] becomes 0) if not.
+        {
+            Console.WriteLine("Found: " + age);
+        }
+        else
+        {
+            Console.WriteLine("Student 9999 not found.");  //## Without a check, [[ageById["9999"]]] would crash with [[KeyNotFoundException]].
+        }
+
+        ageById.Remove("1003");  //## [[Remove(key)]] deletes the pair with that key.
+        Console.WriteLine("Remaining students: " + ageById.Count);
+    }
+}`,
+output: `Student 1002 is 22
+Student 9999 not found.
+Remaining students: 2`
+};
+
+EX.dict3 = {
+title: "Counting things with a Dictionary",
+desc: "How many students got each letter grade? A dictionary is the natural tally sheet.",
+takeaway: "Counting pattern: if the key exists, add 1; otherwise, start it at 1.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        string[] grades = { "A", "B", "A", "C", "B", "A", "F" };
+        Dictionary<string, int> counts = new Dictionary<string, int>();  //## Letter grade → how many times we've seen it.
+
+        foreach (string g in grades)
+        {
+            if (counts.ContainsKey(g))  //## Have we seen this grade before?
+            {
+                counts[g] = counts[g] + 1;  //## Yes: increase its tally by 1.
+            }
+            else
+            {
+                counts[g] = 1;  //## No: this is the first one, so start the tally at 1.
+            }
+        }
+
+        foreach (KeyValuePair<string, int> pair in counts)  //## Looping over a dictionary gives you [[KeyValuePair]] items. Each one has a [[.Key]] and a [[.Value]].
+        {
+            Console.WriteLine(pair.Key + ": " + pair.Value);
+        }
+    }
+}`,
+output: `A: 3
+B: 2
+C: 1
+F: 1`
+};
+
+EX.dict4 = {
+title: "Keys and Values: a cafeteria menu",
+desc: "You can loop over only the keys, or only the values.",
+takeaway: "dict.Keys gives all the keys; dict.Values gives all the values.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Dictionary<string, double> prices = new Dictionary<string, double>
+        {
+            { "Coffee", 2.50 },  //## Item name → price. The value type is [[double]] because prices have decimals.
+            { "Bagel", 3.25 },
+            { "Juice", 4.00 }
+        };
+
+        Console.WriteLine("Menu items:");
+        foreach (string item in prices.Keys)  //## [[.Keys]] is a collection of only the keys: Coffee, Bagel, Juice.
+        {
+            Console.WriteLine("- " + item + " costs $" + prices[item].ToString("0.00"));  //## Use each key to look up its price. [[ToString("0.00")]] formats money with 2 decimals.
+        }
+
+        double total = 0;
+        foreach (double p in prices.Values)  //## [[.Values]] is a collection of only the values: 2.50, 3.25, 4.00.
+        {
+            total = total + p;
+        }
+        Console.WriteLine("One of everything: $" + total.ToString("0.00"));
+    }
+}`,
+output: `Menu items:
+- Coffee costs $2.50
+- Bagel costs $3.25
+- Juice costs $4.00
+One of everything: $9.75`
+};
+
+/* ---------------- STACK & QUEUE ---------------- */
+EX.q1 = {
+title: "Queue: serving students in order",
+desc: "First-In, First-Out, like the line at the registrar's office.",
+takeaway: "Enqueue adds at the back, Dequeue removes from the front, and Peek only looks.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Queue<string> line = new Queue<string>();  //## A queue of strings. Whoever arrives first is served first (FIFO).
+        line.Enqueue("Amina");  //## [[Enqueue]] = join the BACK of the line. Amina is first.
+        line.Enqueue("John");
+        line.Enqueue("Maria");  //## The line is now (front → back): Amina, John, Maria.
+
+        Console.WriteLine("Next up: " + line.Peek());  //## [[Peek]] looks at the FRONT without removing it. Amina is still in line.
+
+        string served = line.Dequeue();  //## [[Dequeue]] REMOVES and returns the front person, Amina.
+        Console.WriteLine("Now serving: " + served);
+        Console.WriteLine("Still waiting: " + line.Count);  //## Two people are left: John and Maria.
+
+        while (line.Count > 0)  //## Keep serving until the line is empty. Checking Count first prevents a crash.
+        {
+            Console.WriteLine("Now serving: " + line.Dequeue());
+        }
+    }
+}`,
+output: `Next up: Amina
+Now serving: Amina
+Still waiting: 2
+Now serving: John
+Now serving: Maria`
+};
+
+EX.s1 = {
+title: "Stack: an Undo history",
+desc: "Last-In, First-Out. The most recent action is undone first.",
+takeaway: "Push adds on top, Pop removes from the top, and Peek only looks.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Stack<string> history = new Stack<string>();  //## A stack of strings. The last thing pushed is the first thing popped (LIFO).
+        history.Push("Typed 'Hello'");  //## [[Push]] puts an item on TOP. It's at the bottom for now, because it was first.
+        history.Push("Made text bold");
+        history.Push("Changed color to blue");  //## This is now on top, because it's the most recent action.
+
+        Console.WriteLine("Last action: " + history.Peek());  //## [[Peek]] reads the top item without removing it.
+        Console.WriteLine("Undo: " + history.Pop());  //## [[Pop]] REMOVES and returns the top item: "Changed color to blue".
+        Console.WriteLine("Undo: " + history.Pop());  //## The next pop returns "Made text bold". We're undoing in reverse order.
+        Console.WriteLine("Actions left: " + history.Count);
+    }
+}`,
+output: `Last action: Changed color to blue
+Undo: Changed color to blue
+Undo: Made text bold
+Actions left: 1`
+};
+
+EX.s2 = {
+title: "Stack in action: are the parentheses balanced?",
+desc: "Compilers use a stack to check that every ( has a matching ). Here's a mini version.",
+takeaway: "Push on '(', pop on ')'. The expression is balanced if you never pop from an empty stack and the stack ends empty.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        string expression = "(2 + 3) * (4 - (1 + 1))";
+        Stack<char> open = new Stack<char>();  //## A stack of single characters that remembers every '(' still waiting for its ')'.
+        bool balanced = true;
+
+        foreach (char ch in expression)  //## A string is a collection of chars, so foreach works on it too.
+        {
+            if (ch == '(')
+            {
+                open.Push(ch);  //## An opening parenthesis waits on the stack for its partner.
+            }
+            else if (ch == ')')
+            {
+                if (open.Count == 0)  //## A ')' with nothing to match means the expression is broken.
+                {
+                    balanced = false;
+                    break;
+                }
+                open.Pop();  //## Match found: remove the most recent '('.
+            }
+        }
+
+        if (open.Count > 0)  //## Leftover '(' characters mean some were never closed.
+        {
+            balanced = false;
+        }
+        Console.WriteLine(expression + "  balanced? " + balanced);
+    }
+}`,
+output: `(2 + 3) * (4 - (1 + 1))  balanced? True`
+};
+
+/* ---------------- HASHSET ---------------- */
+EX.h1 = {
+title: "HashSet basics: duplicates are refused",
+desc: "Add returns true or false, so you instantly know whether the item was new.",
+takeaway: "Use a HashSet when uniqueness matters or you need fast 'is it in here?' checks.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        HashSet<string> ids = new HashSet<string>();  //## A set of strings. It stores each value at most ONCE and has no indexes.
+
+        Console.WriteLine(ids.Add("1001"));  //## [[Add]] returns [[true]] because "1001" is new and was added.
+        Console.WriteLine(ids.Add("1002"));
+        Console.WriteLine(ids.Add("1001"));  //## This returns [[false]] because "1001" is already in the set. Nothing is added and nothing crashes.
+
+        Console.WriteLine("Unique IDs: " + ids.Count);  //## Only 2, because the duplicate was rejected.
+        Console.WriteLine("Has 1002? " + ids.Contains("1002"));  //## [[Contains]] on a HashSet is extremely fast, even with millions of items.
+    }
+}`,
+output: `True
+True
+False
+Unique IDs: 2
+Has 1002? True`
+};
+
+EX.h2 = {
+title: "Removing duplicates and comparing two classes",
+desc: "Sets make 'unique', 'in both' and 'in either' questions one-liners.",
+takeaway: "IntersectWith = in BOTH sets. UnionWith = in EITHER set, without duplicates.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        List<string> signups = new List<string> { "Amina", "John", "Amina", "Maria", "John" };
+        HashSet<string> unique = new HashSet<string>(signups);  //## Passing a list to the constructor copies it, and duplicates disappear automatically.
+        Console.WriteLine("Unique signups: " + string.Join(", ", unique));
+
+        HashSet<string> mac109 = new HashSet<string> { "Amina", "John", "Maria" };
+        HashSet<string> mat115 = new HashSet<string> { "John", "Youssef", "Maria" };
+
+        HashSet<string> both = new HashSet<string>(mac109);  //## Make a COPY first, because set operations change the set they're called on.
+        both.IntersectWith(mat115);  //## Keep only the students who appear in BOTH classes.
+        Console.WriteLine("In both classes: " + string.Join(", ", both));
+
+        HashSet<string> everyone = new HashSet<string>(mac109);
+        everyone.UnionWith(mat115);  //## Add every student from mat115. Anyone already present isn't added twice.
+        Console.WriteLine("All students: " + string.Join(", ", everyone));
+    }
+}`,
+output: `Unique signups: Amina, John, Maria
+In both classes: John, Maria
+All students: Amina, John, Maria, Youssef`
+};
+
+/* ---------------- GUI ---------------- */
+EX.g1 = {
+kind: "gui", file: "MainWindow.cs",
+title: "GUI 1: An array and a List feeding a ComboBox and a ListBox",
+desc: "ItemsSource connects any collection to a control. Notice that panel.Children is a collection too!",
+takeaway: "ItemsSource = collection. The control shows one row per item.",
+mock: "mockG1",
+code: `using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+namespace MyStudioApp;
+
+public class MainWindow : Window
+{
+    public MainWindow()
+    {
+        Title = "Collections in a GUI";
+        Width = 420;
+        Height = 420;
+
+        string[] majors = { "Computer Science", "Mathematics", "Engineering" };  //## A plain ARRAY is perfect for a fixed set of choices that never changes while the app runs.
+        List<string> courses = new List<string> { "MAC109", "MAT115", "ENG101" };  //## A LIST for data we might build up. It works the same as in the console programs.
+        courses.Add("MAC286");  //## Ordinary List methods. We add the item before connecting the list to the ListBox.
+
+        ComboBox cboMajor = new ComboBox();
+        cboMajor.ItemsSource = majors;  //## [[ItemsSource]] connects a collection to the control, and the ComboBox shows one choice per array item. This is the bridge between collections and the GUI.
+        cboMajor.SelectedIndex = 0;  //## Select the first item. It's the same zero-based index you use with arrays.
+        cboMajor.HorizontalAlignment = HorizontalAlignment.Stretch;
+
+        ListBox lstCourses = new ListBox();
+        lstCourses.ItemsSource = courses;  //## Now the ListBox displays the 4 courses, one row per item.
+        lstCourses.Height = 200;
+
+        TextBlock lblInfo = new TextBlock();
+        lblInfo.Text = "Showing " + courses.Count + " courses";  //## [[Count]] works exactly as it does in console code.
+
+        StackPanel panel = new StackPanel();
+        panel.Margin = new Thickness(20);
+        panel.Spacing = 10;
+        panel.Children.Add(new TextBlock { Text = "Major" });  //## [[panel.Children]] is itself a COLLECTION of controls. [[Add]] appends to it like [[List.Add]], and the panel draws its children in list order.
+        panel.Children.Add(cboMajor);
+        panel.Children.Add(new TextBlock { Text = "Courses" });
+        panel.Children.Add(lstCourses);
+        panel.Children.Add(lblInfo);
+
+        Content = panel;
+    }
+}`
+};
+
+EX.g2 = {
+kind: "gui", file: "MainWindow.cs",
+title: "GUI 2: Live updates with ObservableCollection",
+desc: "Type a name and press Add, and the ListBox updates by itself. Use the toggle in the preview to see what happens with a plain List.",
+takeaway: "For anything shown in a ListBox that changes, use ObservableCollection<T> instead of List<T>.",
+mock: "mockG2",
+code: `using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+
+namespace MyStudioApp;
+
+public class MainWindow : Window
+{
+    private readonly ObservableCollection<string> names = new ObservableCollection<string>();  //## Works just like a List (Add, RemoveAt, Count, [i]), but it ANNOUNCES every change so the ListBox redraws itself. It lives in [[System.Collections.ObjectModel]].
+    private readonly TextBox txtName;
+    private readonly ListBox lstNames;
+    private readonly TextBlock lblCount;
+
+    public MainWindow()
+    {
+        Title = "Student Names";
+        Width = 420;
+        Height = 440;
+
+        txtName = new TextBox();
+        txtName.PlaceholderText = "Enter a student name...";
+
+        Button btnAdd = new Button();
+        btnAdd.Content = "Add";
+        btnAdd.Click += BtnAdd_Click;
+
+        Button btnRemove = new Button();
+        btnRemove.Content = "Remove Selected";
+        btnRemove.Click += BtnRemove_Click;
+
+        StackPanel buttons = new StackPanel();
+        buttons.Orientation = Orientation.Horizontal;
+        buttons.Spacing = 8;
+        buttons.Children.Add(btnAdd);
+        buttons.Children.Add(btnRemove);
+
+        lstNames = new ListBox();
+        lstNames.ItemsSource = names;  //## Connect ONCE. From now on, any change to [[names]] automatically appears on screen.
+        lstNames.Height = 200;
+
+        lblCount = new TextBlock();
+        lblCount.Text = "Students: 0";
+
+        StackPanel panel = new StackPanel();
+        panel.Margin = new Thickness(20);
+        panel.Spacing = 10;
+        panel.Children.Add(txtName);
+        panel.Children.Add(buttons);
+        panel.Children.Add(lstNames);
+        panel.Children.Add(lblCount);
+
+        Content = panel;
+    }
+
+    private void BtnAdd_Click(object? sender, RoutedEventArgs e)
+    {
+        string name = (txtName.Text ?? "").Trim();  //## Read the TextBox. [[?? ""]] protects against null, and [[Trim()]] removes extra spaces.
+        if (name != "")
+        {
+            names.Add(name);  //## Just add to the collection. You don't need any "refresh the ListBox" code, because ObservableCollection tells it to update.
+            txtName.Text = "";
+        }
+        lblCount.Text = "Students: " + names.Count;
+    }
+
+    private void BtnRemove_Click(object? sender, RoutedEventArgs e)
+    {
+        int index = lstNames.SelectedIndex;  //## The position of the selected row, which matches the index in [[names]]. It's [[-1]] when nothing is selected.
+        if (index >= 0)
+        {
+            names.RemoveAt(index);  //## Remove by position, and the row disappears from the ListBox immediately.
+        }
+        lblCount.Text = "Students: " + names.Count;
+    }
+}`
+};
+
+EX.g3 = {
+kind: "gui", file: "MainWindow.cs",
+title: "GUI 3: Student Management with ObservableCollection + Dictionary",
+desc: "Two collections working together: one for SHOWING students, one for FINDING them by ID. This is the heart of our Milestone app.",
+takeaway: "Display collection (ObservableCollection) + lookup collection (Dictionary) = a fast, clean app.",
+mock: "mockG3",
+code: `using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+
+namespace MyStudioApp;
+
+public class MainWindow : Window
+{
+    private readonly ObservableCollection<Student> students = new ObservableCollection<Student>();  //## For DISPLAY: the ListBox watches this collection of Student objects.
+    private readonly Dictionary<string, Student> studentsById = new Dictionary<string, Student>();  //## For LOOKUP: student ID → Student object. It finds any student instantly and also rejects duplicate IDs.
+    private readonly TextBox txtName;
+    private readonly TextBox txtId;
+    private readonly TextBox txtAge;
+    private readonly TextBox txtSearch;
+    private readonly ListBox lstStudents;
+    private readonly TextBlock lblStatus;
+
+    public MainWindow()
+    {
+        Title = "Student Management System";
+        Width = 760;
+        Height = 480;
+
+        txtName = new TextBox { PlaceholderText = "Name" };
+        txtId = new TextBox { PlaceholderText = "ID" };
+        txtAge = new TextBox { PlaceholderText = "Age" };
+        txtSearch = new TextBox { PlaceholderText = "Find by ID" };
+
+        Button btnAdd = new Button { Content = "Add Student" };
+        btnAdd.Click += BtnAdd_Click;
+        Button btnFind = new Button { Content = "Find" };
+        btnFind.Click += BtnFind_Click;
+
+        lstStudents = new ListBox { ItemsSource = students };  //## The ListBox shows one row per Student. To get each row's text, it calls the Student's [[ToString()]] (see the bottom of the file).
+        lstStudents.Margin = new Thickness(20, 0, 0, 0);
+        lblStatus = new TextBlock { Text = "Ready." };
+
+        StackPanel form = new StackPanel { Spacing = 8, Width = 260 };
+        form.Children.Add(new TextBlock { Text = "Add a Student", FontSize = 18 });
+        form.Children.Add(txtName);
+        form.Children.Add(txtId);
+        form.Children.Add(txtAge);
+        form.Children.Add(btnAdd);
+        form.Children.Add(new TextBlock { Text = "Search", FontSize = 18, Margin = new Thickness(0, 16, 0, 0) });
+        form.Children.Add(txtSearch);
+        form.Children.Add(btnFind);
+
+        DockPanel root = new DockPanel { Margin = new Thickness(20) };
+        DockPanel.SetDock(lblStatus, Dock.Bottom);
+        DockPanel.SetDock(form, Dock.Left);
+        root.Children.Add(lblStatus);
+        root.Children.Add(form);
+        root.Children.Add(lstStudents);  //## The last child of a DockPanel fills the remaining space, so the list takes the right side.
+
+        Content = root;
+    }
+
+    private void BtnAdd_Click(object? sender, RoutedEventArgs e)
+    {
+        string name = (txtName.Text ?? "").Trim();
+        string id = (txtId.Text ?? "").Trim();
+        int age;
+        if (name == "" || id == "" || !int.TryParse(txtAge.Text, out age))  //## Validation: all fields are required, and the age must convert to a number. [[int.TryParse]] returns false instead of crashing.
+        {
+            ShowStatus("Please fill in all fields (age must be a number).");
+            return;
+        }
+        if (studentsById.ContainsKey(id))  //## Dictionary keys are unique, so [[ContainsKey]] is the perfect duplicate-ID check, and it's instant even with thousands of students.
+        {
+            ShowStatus("ID " + id + " already exists.");
+            return;
+        }
+
+        Student s = new Student(name, id, age);
+        students.Add(s);  //## The SAME object goes into BOTH collections. This one makes it appear on screen...
+        studentsById.Add(id, s);  //## ...and this one makes it findable by ID.
+        ShowStatus("Added " + name + ". Total students: " + students.Count);
+
+        txtName.Text = "";
+        txtId.Text = "";
+        txtAge.Text = "";
+    }
+
+    private void BtnFind_Click(object? sender, RoutedEventArgs e)
+    {
+        string id = (txtSearch.Text ?? "").Trim();
+        Student? found;
+        if (studentsById.TryGetValue(id, out found))  //## A safe lookup with no loop. It returns true and fills [[found]] if the ID exists.
+        {
+            lstStudents.SelectedItem = found;  //## Selecting the object in the ListBox highlights that student's row for the user.
+            ShowStatus("Found: " + found.Name + ", age " + found.Age);
+        }
+        else
+        {
+            ShowStatus("No student with ID " + id);
+        }
+    }
+
+    private void ShowStatus(string message)
+    {
+        lblStatus.Text = message;
+    }
+}
+
+// If your project already has Student.cs, delete this class from MainWindow.cs.
+public class Student
+{
+    public string Name { get; set; }
+    public string Id { get; set; }
+    public int Age { get; set; }
+
+    public Student(string name, string id, int age)
+    {
+        Name = name;
+        Id = id;
+        Age = age;
+    }
+
+    public override string ToString()  //## The ListBox calls [[ToString()]] to decide what text each Student row shows. Without this, every row would say "MyStudioApp.Student".
+    {
+        return Id + "  |  " + Name + "  |  Age " + Age;
+    }
+}`
+};
+
+EX.g4 = {
+kind: "gui", file: "MainWindow.cs",
+title: "GUI 4: Delete & Undo with a Stack",
+desc: "Every deleted student is pushed onto a Stack, and Undo pops the most recent one back. Try it in the preview!",
+takeaway: "Stack<T> is the natural data structure behind every Undo button.",
+mock: "mockG4",
+code: `using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+
+namespace MyStudioApp;
+
+public class MainWindow : Window
+{
+    private readonly ObservableCollection<string> students = new ObservableCollection<string>();
+    private readonly Stack<string> deletedStudents = new Stack<string>();  //## Remembers deleted names. The most recent delete is always on TOP, ready to be undone first.
+    private readonly ListBox lstStudents;
+    private readonly Button btnUndo;
+    private readonly TextBlock lblStatus;
+
+    public MainWindow()
+    {
+        Title = "Delete & Undo";
+        Width = 420;
+        Height = 420;
+
+        students.Add("Amina Benali");
+        students.Add("John Smith");
+        students.Add("Maria Garcia");
+        students.Add("Youssef Alaoui");
+
+        lstStudents = new ListBox();
+        lstStudents.ItemsSource = students;
+        lstStudents.Height = 200;
+
+        Button btnDelete = new Button();
+        btnDelete.Content = "Delete Selected";
+        btnDelete.Click += BtnDelete_Click;
+
+        btnUndo = new Button();
+        btnUndo.Content = "Undo";
+        btnUndo.IsEnabled = false;  //## There's nothing to undo yet, so the button starts disabled (grayed out).
+        btnUndo.Click += BtnUndo_Click;
+
+        lblStatus = new TextBlock();
+        lblStatus.Text = "Select a student and press Delete.";
+
+        StackPanel buttons = new StackPanel();
+        buttons.Orientation = Orientation.Horizontal;
+        buttons.Spacing = 8;
+        buttons.Children.Add(btnDelete);
+        buttons.Children.Add(btnUndo);
+
+        StackPanel panel = new StackPanel();
+        panel.Margin = new Thickness(20);
+        panel.Spacing = 10;
+        panel.Children.Add(lstStudents);
+        panel.Children.Add(buttons);
+        panel.Children.Add(lblStatus);
+
+        Content = panel;
+    }
+
+    private void BtnDelete_Click(object? sender, RoutedEventArgs e)
+    {
+        int index = lstStudents.SelectedIndex;
+        if (index < 0)
+        {
+            lblStatus.Text = "Please select a student first.";
+            return;
+        }
+        string name = students[index];  //## Read the name BEFORE removing it, so we can remember it.
+        students.RemoveAt(index);  //## The row disappears from the ListBox (ObservableCollection).
+        deletedStudents.Push(name);  //## Push the name onto the stack, where it becomes the top item.
+        btnUndo.IsEnabled = true;
+        lblStatus.Text = "Deleted " + name + ". (" + deletedStudents.Count + " can be undone)";
+    }
+
+    private void BtnUndo_Click(object? sender, RoutedEventArgs e)
+    {
+        if (deletedStudents.Count > 0)  //## Never Pop an empty stack, because it would crash.
+        {
+            string name = deletedStudents.Pop();  //## [[Pop]] returns the MOST RECENTLY deleted name (Last-In, First-Out).
+            students.Add(name);  //## Put it back, and it reappears in the ListBox.
+            lblStatus.Text = "Restored " + name + ".";
+        }
+        btnUndo.IsEnabled = deletedStudents.Count > 0;  //## A boolean expression sets the property. Undo is disabled again once the stack is empty.
+    }
+}`
+};
+
+/* ---------------- PRACTICE SOLUTIONS ---------------- */
+EX.e1 = {
+title: "Solution: Grade Book",
+desc: "Highest, lowest and average in a single foreach loop.",
+takeaway: "One loop can track several things at once.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        List<int> scores = new List<int> { 88, 72, 95, 60, 81 };
+        int highest = scores[0];  //## Both trackers start with the first score.
+        int lowest = scores[0];
+        int total = 0;
+
+        foreach (int s in scores)
+        {
+            if (s > highest)
+            {
+                highest = s;
+            }
+            if (s < lowest)  //## A separate if, not else if, because the same score could need checking for both.
+            {
+                lowest = s;
+            }
+            total = total + s;
+        }
+
+        double average = (double)total / scores.Count;  //## 396 / 5 = 79.2. The [[(double)]] cast keeps the decimal.
+        Console.WriteLine("Highest: " + highest);
+        Console.WriteLine("Lowest: " + lowest);
+        Console.WriteLine("Average: " + average.ToString("0.0"));
+    }
+}`,
+output: `Highest: 95
+Lowest: 60
+Average: 79.2`
+};
+
+EX.e2 = {
+title: "Solution: Phone Book",
+desc: "Safe lookups for a name that exists and one that doesn't.",
+takeaway: "TryGetValue = no crash, ever.",
+code: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Dictionary<string, string> phoneBook = new Dictionary<string, string>();
+        phoneBook["Amina"] = "718-555-0101";
+        phoneBook["John"] = "347-555-0199";
+        phoneBook["Maria"] = "929-555-0142";
+
+        string[] lookups = { "John", "Carlos" };  //## An array of names to search: one exists and one doesn't.
+        foreach (string name in lookups)
+        {
+            string? number;  //## The [[?]] means this string is allowed to be empty (null), which happens when the name isn't found.
+            if (phoneBook.TryGetValue(name, out number))
+            {
+                Console.WriteLine(name + ": " + number);
+            }
+            else
+            {
+                Console.WriteLine(name + ": not in phone book");
+            }
+        }
+    }
+}`,
+output: `John: 347-555-0199
+Carlos: not in phone book`
+};
+
+/* =====================================================================
+   RENDERING
+   ===================================================================== */
+const KEYWORDS = new Set(("using class static void public private readonly new int string double bool char if else for foreach in while return true false out namespace null override get set break this is object var").split(" "));
+const TYPES = new Set(("List Dictionary Queue Stack HashSet ObservableCollection KeyValuePair Console Array Student Window TextBox ListBox Button TextBlock StackPanel ComboBox DockPanel Thickness Dock HorizontalAlignment Orientation RoutedEventArgs Program MainWindow Math System Collections Generic ObjectModel Avalonia Controls Layout Interactivity").split(" "));
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function highlight(src){
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src)) !== null){
+    out += esc(src.slice(last, m.index));
+    const tok = m[0];
+    if (m[1]) out += '<span class="c">'+esc(tok)+'</span>';
+    else if (m[2] || m[3]) out += '<span class="s">'+esc(tok)+'</span>';
+    else if (m[4]) out += '<span class="n">'+tok+'</span>';
+    else {
+      const next = src.charAt(re.lastIndex);
+      if (KEYWORDS.has(tok)) out += '<span class="k">'+tok+'</span>';
+      else if (TYPES.has(tok)) out += '<span class="t">'+tok+'</span>';
+      else if (next === "(") out += '<span class="m">'+tok+'</span>';
+      else out += tok;
+    }
+    last = re.lastIndex;
+  }
+  out += esc(src.slice(last));
+  return out;
+}
+
+function fmt(text){
+  return esc(text).replace(/\[\[(.+?)\]\](?!\])/g, "<code>$1</code>");
+}
+
+function autoExplain(src){
+  const t = src.trim();
+  let m;
+  if (t === "{") return "Opening brace: starts a block of code. Everything up to the matching [[}]] belongs to the line above it.";
+  if (t === "}" || t === "};") return "Closing brace: ends the block started by the matching [[{]].";
+  if (t === "using System;") return "Imports the [[System]] namespace so we can use [[Console]], [[Array]] and [[string.Join]] without writing [[System.]] in front of each one.";
+  if (t.startsWith("using System.Collections.Generic")) return "Imports the namespace that contains [[List<T>]], [[Dictionary<TKey,TValue>]], [[Queue<T>]], [[Stack<T>]] and [[HashSet<T>]].";
+  if (t.startsWith("using System.Collections.ObjectModel")) return "Imports [[ObservableCollection<T>]], the collection that notifies the GUI whenever it changes.";
+  if (t.startsWith("using Avalonia")) return "Imports part of the Avalonia UI library (controls, layout, events) so we can build windows entirely in C#.";
+  if (t.startsWith("namespace ")) return "File-scoped namespace: groups this file's classes under the project name. It must match the namespace in Program.cs.";
+  if (t.startsWith("class Program")) return "Every C# program lives inside a class. [[Program]] is the standard name for the class that holds [[Main]].";
+  if ((m = t.match(/^public class MainWindow/))) return "Declares our window. [[: Window]] means MainWindow IS a Window and inherits everything a window can do (title, size, content).";
+  if ((m = t.match(/^(?:public )?class (\w+)/))) return "Declares the class [["+m[1]+"]], a blueprint. Objects are created from it with [[new "+m[1]+"(...)]].";
+  if (t.includes("static void Main()")) return "The entry point. When you press Run, C# starts executing here, one line at a time from top to bottom.";
+  if (t.startsWith("public MainWindow()")) return "The window's constructor runs once when the window is created. All the controls are built and arranged here.";
+  if (t.startsWith("//")) return "A comment: a note for humans. The compiler ignores everything after [[//]].";
+  if (t.startsWith("Console.WriteLine(")) return "Prints the text in the parentheses to the terminal, then moves to a new line. The [[+]] operator joins (concatenates) text and values.";
+  if (t.startsWith("foreach (")) return "[[foreach]] visits every item in the collection, one at a time, from first to last. The loop variable holds the current item.";
+  if (t.startsWith("for (")) return "A counting loop: [[start; condition; step]]. It repeats while the condition is true.";
+  if (t.startsWith("if (")) return "Runs the block below only when the condition in parentheses is [[true]].";
+  if (t.startsWith("else if")) return "Checked only when the previous [[if]] was false.";
+  if (t === "else") return "Runs when the [[if]] condition above was false.";
+  if (t.startsWith("while (")) return "Repeats the block below as long as the condition stays [[true]].";
+  if (t === "break;") return "[[break]] exits the loop immediately. There's no need to keep checking.";
+  if (t === "return;") return "Leaves the method immediately, so nothing below this line runs. Useful after showing an error.";
+  if (t.startsWith("return ")) return "Sends a value back to whoever called this method.";
+  if (/^(Title|Width|Height) =/.test(t)) return "Sets a property of the window itself ([[this]] window): its title bar text or its size in pixels.";
+  if (t.startsWith("Content =")) return "Places our layout inside the window. A window holds ONE child, so we give it a panel that holds everything else.";
+  if (t.includes(".Children.Add(")) return "[[Children]] is a collection of controls. [[Add]] appends one, and the panel displays its children in the order they were added, just like [[List.Add]].";
+  if (t.includes(".Click +=")) return "Connects the button to a method. Whenever the user clicks, that method runs (an event handler).";
+  if (/^private void \w+_Click/.test(t)) return "An event-handler method. It runs each time the matching button is clicked. [[sender]] is the button and [[e]] holds event details.";
+  if (t.startsWith("private void ShowStatus")) return "A small helper method that writes a message to the status bar, so every handler can report what happened.";
+  if (/^public \w+\??\s+\w+\s*\{ get; set; \}/.test(t)) return "An auto-property: a piece of data each object carries. [[{ get; set; }]] lets other code read and change it.";
+  if (t.startsWith("private readonly")) return "A field: data that belongs to the whole window and can be used from every method. [[readonly]] means it's assigned once and never replaced.";
+  if (/^public \w+\(/.test(t)) return "A constructor: runs when a new object is created with [[new]], filling in its starting values.";
+  if (/^(Name|Id|Age) = \w+;$/.test(t)) return "Copies the constructor's parameter into the object's property.";
+  if (/^\w+ = new (TextBox|Button|ListBox|TextBlock|ComboBox)/.test(t) || /^(TextBox|Button|ListBox|TextBlock|ComboBox|StackPanel|DockPanel) \w+ = new/.test(t)) return "Creates a new control object. In code-only Avalonia, every piece of the UI is a C# object created with [[new]].";
+  if (/\.(PlaceholderText|Content|Text|Height|Spacing|Margin|Orientation|FontSize|Width) =/.test(t)) return "Sets a property of a control: its text, size, spacing or layout.";
+  if (t.startsWith("DockPanel.SetDock")) return "Tells the DockPanel which edge this control sticks to (Left, Top, Bottom or Right).";
+  if (/^\w+\[.*\] = /.test(t)) return "Stores a value at that index (or key), replacing whatever was there before.";
+  if (/^(int|double|string|bool)\??\s+\w+( = .*)?;$/.test(t)) return "Declares a variable: its type comes first, then its name, then an optional starting value.";
+  if (t.startsWith("{ \"")) return "One key/value pair in the dictionary's initializer.";
+  return "A regular statement in this example. The lines marked with ● carry the key ideas.";
+}
+
+const explainBody = document.getElementById("explainBody");
+const pinEl = document.getElementById("pin");
+let pinned = null;
+
+function showExplanation(ex, lineNo, src, text, explicit){
+  explainBody.innerHTML =
+    '<div class="ex-where">'+esc(ex.title)+' · line '+lineNo+(explicit ? ' · <span style="color:var(--accent2)">● key line</span>' : '')+'</div>'+
+    '<div class="ex-line mono">'+highlight(src.trim())+'</div>'+
+    '<div class="ex-text">'+fmt(text)+'</div>'+
+    (ex.takeaway ? '<div class="ex-takeaway"><b>Key takeaway:</b> '+fmt(ex.takeaway)+'</div>' : '');
+}
+
+function renderExample(host){
+  const key = host.dataset.ex;
+  const ex = EX[key];
+  if (!ex){ host.textContent = "Missing example: "+key; return; }
+  const isGui = ex.kind === "gui";
+  const lines = ex.code.split("\n").map(function(raw){
+    const i = raw.indexOf("//##");
+    if (i >= 0) return { src: raw.slice(0, i).replace(/\s+$/, ""), exp: raw.slice(i + 4).trim(), explicit: true };
+    return { src: raw, exp: "", explicit: false };
+  });
+  ex._clean = lines.map(function(l){ return l.src; }).join("\n");
+
+  let codeHtml = "";
+  lines.forEach(function(l, i){
+    if (l.src.trim() === "") { codeHtml += '<div class="ln blank"><span class="num">'+(i+1)+'</span></div>'; return; }
+    codeHtml += '<div class="ln hoverable" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span class="mark">'+(l.explicit ? "●" : "")+'</span><span class="src">'+highlight(l.src)+'</span></div>';
+  });
+
+  const fname = ex.file || "Program.cs";
+  let bottom = "";
+  if (isGui){
+    bottom = '<div class="mockwrap"><div class="mocklabel">🪟 Window preview (interactive where possible)</div><div class="mockhost"></div></div>';
+  } else {
+    bottom = '<div class="terminal"><div class="term-head"><span>⌨ TERMINAL</span><button class="btn run">▶ Run</button></div>'+
+             '<div class="term-out"><span class="hint">Predict the output, then press ▶ Run…</span></div></div>';
+  }
+
+  host.innerHTML =
+    '<div class="ex-top"><span class="tag'+(isGui?" gui":"")+'">'+(isGui?"GUI example · complete MainWindow.cs":"Example · complete program")+'</span><h4>'+esc(ex.title)+'</h4><p>'+fmt(ex.desc||"")+'</p></div>'+
+    '<div class="codebar"><span><span class="dots"><span style="background:#f87171"></span><span style="background:#fbbf24"></span><span style="background:#34d399"></span></span><span class="fname">'+fname+'</span></span><button class="btn copy">📋 Copy</button></div>'+
+    '<div class="code">'+codeHtml+'</div>'+ bottom;
+
+  host.querySelectorAll(".ln.hoverable").forEach(function(div){
+    const i = +div.dataset.i, l = lines[i];
+    const text = l.explicit ? l.exp : autoExplain(l.src);
+    div.addEventListener("mouseenter", function(){ if (!pinned) showExplanation(ex, i+1, l.src, text, l.explicit); });
+    div.addEventListener("click", function(){
+      if (pinned === div){ div.classList.remove("sel"); pinned = null; pinEl.classList.remove("on"); return; }
+      if (pinned) pinned.classList.remove("sel");
+      pinned = div; div.classList.add("sel"); pinEl.classList.add("on");
+      showExplanation(ex, i+1, l.src, text, l.explicit);
+    });
+  });
+
+  host.querySelector(".copy").addEventListener("click", function(e){
+    const b = e.currentTarget;
+    const done = function(){ b.textContent = "✅ Copied"; setTimeout(function(){ b.textContent = "📋 Copy"; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ex._clean).then(done, function(){ fallbackCopy(ex._clean); done(); });
+    } else { fallbackCopy(ex._clean); done(); }
+  });
+
+  if (isGui){
+    const mh = host.querySelector(".mockhost");
+    MOCKS[ex.mock](mh);
+  } else {
+    const runBtn = host.querySelector(".run");
+    const out = host.querySelector(".term-out");
+    runBtn.addEventListener("click", function(){
+      runBtn.disabled = true;
+      out.innerHTML = "";
+      const outLines = ex.output.split("\n");
+      let k = 0;
+      const timer = setInterval(function(){
+        if (k >= outLines.length){ clearInterval(timer); runBtn.disabled = false; runBtn.textContent = "↻ Run again"; return; }
+        const line = outLines[k];
+        const d = document.createElement("div");
+        if (line.startsWith(">")){ d.className = "in"; d.textContent = line.slice(1) === "" ? "⏎ (empty line)" : line.slice(1) + "  ⏎"; }
+        else d.textContent = line === "" ? " " : line;
+        out.appendChild(d);
+        k++;
+      }, 140);
+    });
+  }
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+/* =====================================================================
+   GUI MOCK WINDOWS
+   ===================================================================== */
+function windowShell(title, inner, wide){
+  return '<div class="mock'+(wide?" wide":"")+'"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>'+esc(title)+'</span></div><div class="body">'+inner+'</div></div>';
+}
+
+const MOCKS = {
+  mockG1: function(host){
+    const courses = ["MAC109","MAT115","ENG101","MAC286"];
+    host.innerHTML = windowShell("Collections in a GUI",
+      '<div>Major</div><div class="m-combo"><span>Computer Science</span><span>▾</span></div>'+
+      '<div>Courses</div><div class="m-list">'+courses.map(function(c){return "<div>"+c+"</div>";}).join("")+'</div>'+
+      '<div>Showing 4 courses</div>');
+    host.querySelectorAll(".m-list div").forEach(function(d){
+      d.addEventListener("click", function(){ host.querySelectorAll(".m-list div").forEach(function(x){x.classList.remove("sel");}); d.classList.add("sel"); });
+    });
+  },
+
+  mockG2: function(host){
+    let mode = "observable";
+    let data = [];       // the "real" collection
+    let shown = [];      // what the ListBox displays
+    let sel = -1;
+    host.innerHTML =
+      '<div class="toggle"><button class="on" data-m="observable">ObservableCollection&lt;string&gt;</button><button data-m="list">List&lt;string&gt;</button></div>'+
+      '<div class="mockinner"></div><div class="mockmsg" style="font-size:16px;color:var(--muted);margin-top:8px"></div>';
+    const inner = host.querySelector(".mockinner");
+    const msg = host.querySelector(".mockmsg");
+    inner.innerHTML = windowShell("Student Names",
+      '<input class="m-input" placeholder="Enter a student name...">'+
+      '<div class="m-row"><button class="m-btn add">Add</button><button class="m-btn rem">Remove Selected</button></div>'+
+      '<div class="m-list"></div><div class="cnt">Students: 0</div>');
+    const input = inner.querySelector("input"), list = inner.querySelector(".m-list"), cnt = inner.querySelector(".cnt");
+    function draw(){
+      list.innerHTML = shown.map(function(n,i){ return '<div class="'+(i===sel?"sel":"")+'" data-i="'+i+'">'+esc(n)+'</div>'; }).join("");
+      list.querySelectorAll("div").forEach(function(d){ d.addEventListener("click", function(){ sel = +d.dataset.i; draw(); }); });
+      cnt.textContent = "Students: " + data.length;
+      if (mode === "list" && data.length !== shown.length) msg.innerHTML = '⚠️ <b style="color:var(--yellow)">The List has '+data.length+' item(s), but the ListBox still shows '+shown.length+'.</b> A plain List never tells the ListBox it changed.';
+      else if (mode === "list") msg.textContent = "Mode: plain List<string>. Try adding a name.";
+      else msg.textContent = "Mode: ObservableCollection<string>. Every change appears instantly.";
+    }
+    inner.querySelector(".add").addEventListener("click", function(){
+      const v = input.value.trim(); if (!v) return;
+      data.push(v); input.value = "";
+      if (mode === "observable") shown = data.slice();
+      draw();
+    });
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter") inner.querySelector(".add").click(); });
+    inner.querySelector(".rem").addEventListener("click", function(){
+      if (sel < 0) return;
+      data.splice(sel, 1); sel = -1;
+      if (mode === "observable") shown = data.slice();
+      draw();
+    });
+    host.querySelectorAll(".toggle button").forEach(function(b){
+      b.addEventListener("click", function(){
+        host.querySelectorAll(".toggle button").forEach(function(x){x.classList.remove("on");});
+        b.classList.add("on"); mode = b.dataset.m; data = []; shown = []; sel = -1; draw();
+      });
+    });
+    draw();
+  },
+
+  mockG3: function(host){
+    const students = [];
+    const byId = {};
+    host.innerHTML = windowShell("Student Management System",
+      '<div style="display:flex;gap:16px">'+
+        '<div style="width:220px;display:flex;flex-direction:column;gap:7px">'+
+          '<div class="m-title">Add a Student</div>'+
+          '<input class="m-input n" placeholder="Name"><input class="m-input i" placeholder="ID"><input class="m-input a" placeholder="Age">'+
+          '<button class="m-btn add">Add Student</button>'+
+          '<div class="m-title" style="margin-top:10px">Search</div>'+
+          '<input class="m-input s" placeholder="Find by ID"><button class="m-btn find">Find</button>'+
+        '</div>'+
+        '<div class="m-list" style="flex:1;min-height:250px;max-height:250px"></div>'+
+      '</div><div class="st" style="font-size:16px">Ready.</div>', true);
+    const q = function(s){ return host.querySelector(s); };
+    const list = q(".m-list"), st = q(".st");
+    let sel = null;
+    function draw(){
+      list.innerHTML = students.map(function(s){ return '<div class="'+(s===sel?"sel":"")+'">'+esc(s.id+"  |  "+s.name+"  |  Age "+s.age)+'</div>'; }).join("");
+    }
+    q(".add").addEventListener("click", function(){
+      const n = q(".n").value.trim(), i = q(".i").value.trim(), a = q(".a").value.trim();
+      if (!n || !i || !/^-?\d+$/.test(a)){ st.textContent = "Please fill in all fields (age must be a number)."; return; }
+      if (byId[i]){ st.textContent = "ID " + i + " already exists."; return; }
+      const s = { name:n, id:i, age:+a };
+      students.push(s); byId[i] = s;
+      st.textContent = "Added " + n + ". Total students: " + students.length;
+      q(".n").value = q(".i").value = q(".a").value = "";
+      draw();
+    });
+    q(".find").addEventListener("click", function(){
+      const i = q(".s").value.trim();
+      if (byId[i]){ sel = byId[i]; st.textContent = "Found: " + sel.name + ", age " + sel.age; }
+      else { sel = null; st.textContent = "No student with ID " + i; }
+      draw();
+    });
+    draw();
+  },
+
+  mockG4: function(host){
+    let students = ["Amina Benali","John Smith","Maria Garcia","Youssef Alaoui"];
+    const stack = [];
+    let sel = -1;
+    host.innerHTML = '<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start"><div class="w"></div>'+
+      '<div><div class="mocklabel">deletedStudents (Stack)</div><div class="stack-col" style="width:170px;min-height:180px"></div></div></div>';
+    host.querySelector(".w").innerHTML = windowShell("Delete & Undo",
+      '<div class="m-list"></div><div class="m-row"><button class="m-btn del">Delete Selected</button><button class="m-btn undo" disabled>Undo</button></div><div class="st" style="font-size:16px">Select a student and press Delete.</div>');
+    const list = host.querySelector(".m-list"), st = host.querySelector(".st"), undo = host.querySelector(".undo"), col = host.querySelector(".stack-col");
+    function draw(){
+      list.innerHTML = students.map(function(n,i){ return '<div class="'+(i===sel?"sel":"")+'" data-i="'+i+'">'+esc(n)+'</div>'; }).join("");
+      list.querySelectorAll("div").forEach(function(d){ d.addEventListener("click", function(){ sel = +d.dataset.i; draw(); }); });
+      col.innerHTML = stack.map(function(n,i){ return '<div class="item'+(i===stack.length-1?" top":"")+'">'+esc(n)+'</div>'; }).join("") || '<div style="color:var(--muted);text-align:center;font-size:16px">(empty)</div>';
+      undo.disabled = stack.length === 0;
+    }
+    host.querySelector(".del").addEventListener("click", function(){
+      if (sel < 0){ st.textContent = "Please select a student first."; return; }
+      const name = students[sel]; students.splice(sel,1); stack.push(name); sel = -1;
+      st.textContent = "Deleted " + name + ". (" + stack.length + " can be undone)"; draw();
+    });
+    undo.addEventListener("click", function(){
+      if (stack.length){ const name = stack.pop(); students.push(name); st.textContent = "Restored " + name + "."; }
+      draw();
+    });
+    draw();
+  }
+};
+
+/* =====================================================================
+   VISUALIZERS
+   ===================================================================== */
+function logTo(el, cs, result, cls){
+  const d = document.createElement("div");
+  d.innerHTML = '<span class="cs">'+esc(cs)+'</span>'+(result ? '  <span class="'+(cls||"ok")+'">// '+esc(result)+'</span>' : '');
+  el.prepend(d);
+}
+function boxHtml(val, idx, cls){ return '<div class="box '+(cls||"")+'"><div class="val">'+esc(String(val))+'</div><div class="idx">'+idx+'</div></div>'; }
+
+function vizArray(){
+  const el = document.getElementById("vizArray");
+  const arr = [85, 92, 78, 64, 99];
+  el.innerHTML = '<h4>🧪 Array playground: int[] scores = new int[5]</h4><div class="sub">The size is fixed at 5. Try writing to index 5 or -1 and see what happens.</div>'+
+    '<div class="boxes"></div><div class="controls">index <input class="i" value="2"> value <input class="v" value="100">'+
+    '<button class="btn primary set">scores[i] = value</button><button class="btn read">read scores[i]</button>'+
+    '<span class="stat">scores.Length = 5</span></div><div class="log"></div>';
+  const boxes = el.querySelector(".boxes"), log = el.querySelector(".log");
+  function draw(flash, bad){ boxes.innerHTML = arr.map(function(v,i){ return boxHtml(v, "["+i+"]", i===flash?"flash":""); }).join(""); }
+  draw();
+  logTo(log, "int[] scores = { 85, 92, 78, 64, 99 };", "5 slots, indexes 0 to 4", "info");
+  function idx(){ return parseInt(el.querySelector(".i").value, 10); }
+  el.querySelector(".set").addEventListener("click", function(){
+    const i = idx(), v = parseInt(el.querySelector(".v").value, 10);
+    if (isNaN(v)){ logTo(log, "scores[i] = ?", "value must be an int", "err"); return; }
+    if (isNaN(i) || i < 0 || i >= arr.length){ logTo(log, "scores["+el.querySelector(".i").value+"] = "+v+";", "💥 IndexOutOfRangeException! Valid: 0 to 4", "err"); draw(); return; }
+    arr[i] = v; draw(i); logTo(log, "scores["+i+"] = "+v+";", "stored");
+  });
+  el.querySelector(".read").addEventListener("click", function(){
+    const i = idx();
+    if (isNaN(i) || i < 0 || i >= arr.length){ logTo(log, "Console.WriteLine(scores["+el.querySelector(".i").value+"]);", "💥 IndexOutOfRangeException!", "err"); return; }
+    draw(i); logTo(log, "Console.WriteLine(scores["+i+"]);", "prints " + arr[i]);
+  });
+}
+
+function vizList(){
+  const el = document.getElementById("vizList");
+  let list = ["Amina", "John"];
+  el.innerHTML = '<h4>🧪 List playground: List&lt;string&gt; names</h4><div class="sub">Watch the indexes shift when you Insert or Remove.</div>'+
+    '<div class="boxes"></div><div class="controls">value <input class="v" value="Maria"> index <input class="i" value="0" style="width:60px">'+
+    '<button class="btn primary add">Add(value)</button><button class="btn ins">Insert(index, value)</button><button class="btn rem">Remove(value)</button>'+
+    '<button class="btn remat">RemoveAt(index)</button><button class="btn con">Contains(value)</button><button class="btn danger clr">Clear()</button></div>'+
+    '<div><span class="stat cnt"></span></div><div class="log" style="margin-top:8px"></div>';
+  const boxes = el.querySelector(".boxes"), log = el.querySelector(".log"), cnt = el.querySelector(".cnt");
+  function draw(flash){
+    boxes.innerHTML = list.length ? list.map(function(v,i){ return boxHtml('"'+v+'"', "["+i+"]", i===flash?"flash":""); }).join("") : '<span style="color:var(--muted)">(empty list)</span>';
+    cnt.textContent = "names.Count = " + list.length;
+  }
+  const val = function(){ return el.querySelector(".v").value.trim() || "Item"; };
+  const idx = function(){ return parseInt(el.querySelector(".i").value, 10); };
+  draw();
+  el.querySelector(".add").addEventListener("click", function(){ const v = val(); list.push(v); draw(list.length-1); logTo(log, 'names.Add("'+v+'");', "added at index "+(list.length-1)); });
+  el.querySelector(".ins").addEventListener("click", function(){
+    const v = val(), i = idx();
+    if (isNaN(i) || i < 0 || i > list.length){ logTo(log, 'names.Insert('+el.querySelector(".i").value+', "'+v+'");', "💥 ArgumentOutOfRangeException (valid 0 to "+list.length+")", "err"); return; }
+    list.splice(i, 0, v); draw(i); logTo(log, 'names.Insert('+i+', "'+v+'");', "items after it shifted right");
+  });
+  el.querySelector(".rem").addEventListener("click", function(){
+    const v = val(), i = list.indexOf(v);
+    if (i < 0){ logTo(log, 'names.Remove("'+v+'");', "returns false (not found)", "info"); return; }
+    list.splice(i, 1); draw(); logTo(log, 'names.Remove("'+v+'");', "returns true; removed from index "+i);
+  });
+  el.querySelector(".remat").addEventListener("click", function(){
+    const i = idx();
+    if (isNaN(i) || i < 0 || i >= list.length){ logTo(log, "names.RemoveAt("+el.querySelector(".i").value+");", "💥 ArgumentOutOfRangeException", "err"); return; }
+    const v = list.splice(i, 1)[0]; draw(); logTo(log, "names.RemoveAt("+i+");", 'removed "'+v+'"');
+  });
+  el.querySelector(".con").addEventListener("click", function(){ const v = val(); const r = list.indexOf(v) >= 0; logTo(log, 'names.Contains("'+v+'");', r ? "True" : "False", r ? "ok" : "info"); });
+  el.querySelector(".clr").addEventListener("click", function(){ list = []; draw(); logTo(log, "names.Clear();", "Count is now 0"); });
+}
+
+function vizDict(){
+  const el = document.getElementById("vizDict");
+  const dict = new Map([["1001","Amina"],["1002","John"]]);
+  el.innerHTML = '<h4>🧪 Dictionary playground: Dictionary&lt;string, string&gt; nameById</h4><div class="sub">Key = student ID, Value = name. Try adding a key that already exists, or looking up a missing one.</div>'+
+    '<table class="dict-table"><thead><tr><th>Key (ID)</th><th>Value (Name)</th></tr></thead><tbody></tbody></table>'+
+    '<div class="controls">key <input class="k" value="1003"> value <input class="v" value="Maria">'+
+    '<button class="btn primary add">Add(key, value)</button><button class="btn idx">[key] = value</button><button class="btn look">[key] lookup</button>'+
+    '<button class="btn try">TryGetValue(key)</button><button class="btn rem">Remove(key)</button></div><div class="log"></div>';
+  const tb = el.querySelector("tbody"), log = el.querySelector(".log");
+  function draw(flash){
+    tb.innerHTML = "";
+    dict.forEach(function(v,k){ tb.innerHTML += '<tr class="'+(k===flash?"flash":"")+'"><td>"'+esc(k)+'"</td><td>"'+esc(v)+'"</td></tr>'; });
+    if (!dict.size) tb.innerHTML = '<tr><td colspan="2" style="color:var(--muted)">(empty)</td></tr>';
+  }
+  const K = function(){ return el.querySelector(".k").value.trim(); }, V = function(){ return el.querySelector(".v").value.trim(); };
+  draw();
+  el.querySelector(".add").addEventListener("click", function(){
+    const k = K(), v = V();
+    if (dict.has(k)){ logTo(log, 'nameById.Add("'+k+'", "'+v+'");', "💥 ArgumentException: key already exists", "err"); draw(k); return; }
+    dict.set(k, v); draw(k); logTo(log, 'nameById.Add("'+k+'", "'+v+'");', "added");
+  });
+  el.querySelector(".idx").addEventListener("click", function(){
+    const k = K(), v = V(), had = dict.has(k);
+    dict.set(k, v); draw(k); logTo(log, 'nameById["'+k+'"] = "'+v+'";', had ? "replaced existing value" : "added new key");
+  });
+  el.querySelector(".look").addEventListener("click", function(){
+    const k = K();
+    if (!dict.has(k)){ logTo(log, 'nameById["'+k+'"]', "💥 KeyNotFoundException", "err"); return; }
+    draw(k); logTo(log, 'nameById["'+k+'"]', '"'+dict.get(k)+'"');
+  });
+  el.querySelector(".try").addEventListener("click", function(){
+    const k = K();
+    if (dict.has(k)){ draw(k); logTo(log, 'nameById.TryGetValue("'+k+'", out name)', 'true, name = "'+dict.get(k)+'"'); }
+    else logTo(log, 'nameById.TryGetValue("'+k+'", out name)', "false: no crash, name = null", "info");
+  });
+  el.querySelector(".rem").addEventListener("click", function(){
+    const k = K(), r = dict.delete(k); draw(); logTo(log, 'nameById.Remove("'+k+'");', r ? "true (removed)" : "false (key not found)", r ? "ok" : "info");
+  });
+}
+
+function vizSQ(){
+  const el = document.getElementById("vizSQ");
+  const people = ["Amina","John","Maria","Youssef","Sara","Omar","Lina","Carlos","Mei","Ali"];
+  let qn = 0, sn = 0;
+  const queue = [], stack = [];
+  el.innerHTML = '<h4>🧪 Queue vs Stack: same items, opposite exits</h4><div class="sub">Add a few items to each, then remove them and compare the order they come out.</div>'+
+    '<div class="sq"><div><b style="color:var(--accent2)">Queue&lt;string&gt; line</b><div class="controls"><button class="btn primary enq">Enqueue</button><button class="btn deq">Dequeue()</button><button class="btn qpeek">Peek()</button></div>'+
+    '<div class="qlabels"><span>FRONT (leaves first)</span><span>BACK (joins here)</span></div><div class="queue-row"></div><div class="log qlog" style="margin-top:8px"></div></div>'+
+    '<div><b style="color:var(--purple)">Stack&lt;string&gt; plates</b><div class="controls"><button class="btn primary push">Push</button><button class="btn pop">Pop()</button><button class="btn speek">Peek()</button></div>'+
+    '<div class="qlabels" style="justify-content:center">▼ TOP (in and out here)</div><div class="stack-col"></div><div class="log slog" style="margin-top:8px"></div></div></div>';
+  const qr = el.querySelector(".queue-row"), sc = el.querySelector(".stack-col"), ql = el.querySelector(".qlog"), sl = el.querySelector(".slog");
+  function draw(){
+    qr.innerHTML = queue.map(function(n,i){ return '<div class="item'+(i===0?" front":"")+'">'+n+'</div>'; }).join("") || '<span style="color:var(--muted)">(empty)</span>';
+    sc.innerHTML = stack.map(function(n,i){ return '<div class="item'+(i===stack.length-1?" top":"")+'">'+n+'</div>'; }).join("") || '<span style="color:var(--muted);text-align:center">(empty)</span>';
+  }
+  draw();
+  el.querySelector(".enq").addEventListener("click", function(){ const n = people[qn++ % people.length]; queue.push(n); draw(); logTo(ql, 'line.Enqueue("'+n+'");', "joins the back"); });
+  el.querySelector(".deq").addEventListener("click", function(){ if (!queue.length){ logTo(ql, "line.Dequeue();", "💥 InvalidOperationException: queue empty", "err"); return; } const n = queue.shift(); draw(); logTo(ql, "line.Dequeue();", 'returns "'+n+'" (the FIRST in)'); });
+  el.querySelector(".qpeek").addEventListener("click", function(){ if (!queue.length){ logTo(ql, "line.Peek();", "💥 InvalidOperationException", "err"); return; } logTo(ql, "line.Peek();", '"'+queue[0]+'" (not removed)', "info"); });
+  el.querySelector(".push").addEventListener("click", function(){ const n = people[sn++ % people.length]; stack.push(n); draw(); logTo(sl, 'plates.Push("'+n+'");', "goes on top"); });
+  el.querySelector(".pop").addEventListener("click", function(){ if (!stack.length){ logTo(sl, "plates.Pop();", "💥 InvalidOperationException: stack empty", "err"); return; } const n = stack.pop(); draw(); logTo(sl, "plates.Pop();", 'returns "'+n+'" (the LAST in)'); });
+  el.querySelector(".speek").addEventListener("click", function(){ if (!stack.length){ logTo(sl, "plates.Peek();", "💥 InvalidOperationException", "err"); return; } logTo(sl, "plates.Peek();", '"'+stack[stack.length-1]+'" (not removed)', "info"); });
+}
+
+function vizSet(){
+  const el = document.getElementById("vizSet");
+  const set = [];
+  el.innerHTML = '<h4>🧪 HashSet playground: HashSet&lt;string&gt; emails</h4><div class="sub">Try adding the same value twice. The set politely says <b>false</b> and keeps only one copy.</div>'+
+    '<div class="set-bag"></div><div class="controls">value <input class="v" value="amina@lagcc.edu" style="width:200px"><button class="btn primary add">Add(value)</button><button class="btn con">Contains(value)</button><button class="btn rem">Remove(value)</button><span class="stat cnt">Count = 0</span></div><div class="log"></div>';
+  const bag = el.querySelector(".set-bag"), log = el.querySelector(".log"), cnt = el.querySelector(".cnt");
+  function draw(flash){
+    bag.innerHTML = set.map(function(v){ return '<span class="item'+(v===flash?" flash":"")+'">'+esc(v)+'</span>'; }).join("") || '<span style="color:var(--muted)">(empty set)</span>';
+    cnt.textContent = "Count = " + set.length;
+  }
+  const V = function(){ return el.querySelector(".v").value.trim(); };
+  draw();
+  el.querySelector(".add").addEventListener("click", function(){
+    const v = V(); if (!v) return;
+    if (set.indexOf(v) >= 0){ draw(v); setTimeout(function(){ draw(); }, 600); logTo(log, 'emails.Add("'+v+'");', "false: duplicate rejected", "err"); return; }
+    set.push(v); draw(); logTo(log, 'emails.Add("'+v+'");', "true: added");
+  });
+  el.querySelector(".con").addEventListener("click", function(){ const v = V(); const r = set.indexOf(v) >= 0; logTo(log, 'emails.Contains("'+v+'");', r ? "True" : "False", r ? "ok" : "info"); });
+  el.querySelector(".rem").addEventListener("click", function(){ const v = V(); const i = set.indexOf(v); if (i >= 0) set.splice(i,1); draw(); logTo(log, 'emails.Remove("'+v+'");', i >= 0 ? "true" : "false", i >= 0 ? "ok" : "info"); });
+}
+
+/* =====================================================================
+   SCENARIOS + QUIZ
+   ===================================================================== */
+const COLL = ["Array", "List<T>", "Dictionary<K,V>", "Queue<T>", "Stack<T>", "HashSet<T>"];
+const SCENARIOS = [
+  ["Store the 7 days of the week.", "Array", "The number of days never changes, so a fixed-size array is perfect."],
+  ["A shopping cart where users add and remove items.", "List<T>", "The size changes and order matters, so a List is the default choice."],
+  ["Find a student's record instantly by student ID.", "Dictionary<K,V>", "The ID is the key and the Student is the value, so lookup is instant."],
+  ["Print jobs sent to the lab printer, handled in the order received.", "Queue<T>", "First come, first served means FIFO, which is a Queue."],
+  ["An Undo button in a drawing app.", "Stack<T>", "Undo reverses the MOST RECENT action first: LIFO, which is a Stack."],
+  ["Track which email addresses have already registered, with no repeats.", "HashSet<T>", "A set guarantees uniqueness and answers Contains very fast."],
+  ["Customers calling a help line wait their turn.", "Queue<T>", "Callers are served in the order they called."],
+  ["Count how many times each word appears in an essay.", "Dictionary<K,V>", "word → count is the classic Dictionary counting pattern."]
+];
+
+function renderScenarios(){
+  const host = document.getElementById("scenarios");
+  SCENARIOS.forEach(function(s, si){
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = '<div><b>'+(si+1)+'.</b> '+esc(s[0])+'</div><div class="chips">'+COLL.map(function(c){ return '<button class="chip">'+esc(c)+'</button>'; }).join("")+'</div><div class="fbk" style="font-size:18px;color:var(--muted)"></div>';
+    card.querySelectorAll(".chip").forEach(function(ch){
+      ch.addEventListener("click", function(){
+        card.querySelectorAll(".chip").forEach(function(x){ x.classList.remove("right","wrong"); });
+        const ok = ch.textContent === s[1];
+        ch.classList.add(ok ? "right" : "wrong");
+        card.querySelector(".fbk").innerHTML = ok ? '✅ <b style="color:var(--green)">Correct!</b> '+esc(s[2]) : '❌ Not the best fit. Hint: think about '+(s[1]==="Array"?"whether the size ever changes":"how items go in and come out")+'. Try again!';
+      });
+    });
+    host.appendChild(card);
+  });
+}
+
+const QUIZ = [
+  ["What is the index of the FIRST element of an array or List in C#?", ["1","0","-1","It depends on the type"], 1, "C# collections are zero-based, so the first element is at index 0."],
+  ["int[] a = new int[3]; a[3] = 5; — what happens?", ["a now has 4 elements","Nothing, the value is ignored","IndexOutOfRangeException","The array resizes automatically"], 2, "Valid indexes are 0 to 2. Index 3 doesn't exist, so the program crashes."],
+  ["Which property tells you how many items are in a List<T>?", [".Length",".Size",".Count",".Total()"], 2, "Lists use .Count. Arrays use .Length."],
+  ["You need to find a Student instantly by student ID. Best choice?", ["List<Student>","Dictionary<string, Student>","Queue<Student>","Stack<Student>"], 1, "A Dictionary with the ID as key gives instant lookup without looping."],
+  ["Stack<int> s: Push(1), Push(2), Push(3). What does s.Pop() return?", ["1","2","3","6"], 2, "A Stack is LIFO: the last item pushed (3) comes out first."],
+  ["Queue<int> q: Enqueue(1), Enqueue(2), Enqueue(3). What does q.Dequeue() return?", ["1","2","3","0"], 0, "A Queue is FIFO: the first item in (1) comes out first."],
+  ["HashSet<string> h; h.Add(\"A\"); h.Add(\"A\"); — what is h.Count?", ["0","1","2","It crashes"], 1, "Sets reject duplicates. The second Add returns false, so Count is 1."],
+  ["dict.Add(\"USA\", \"DC\"); dict.Add(\"USA\", \"NYC\"); — what happens?", ["The value becomes NYC","Both values are stored","ArgumentException crash","The second line is ignored"], 2, "Add with an existing key crashes. To replace a value, use dict[\"USA\"] = \"NYC\"."],
+  ["Your ListBox doesn't show new items you Add to a List<string> after setting ItemsSource. The fix?", ["Call list.Refresh()","Use ObservableCollection<string>","Use an array instead","Set ItemsSource to null"], 1, "ObservableCollection notifies the ListBox about every change, so the UI updates automatically."],
+  ["Which data structure is the natural choice for an Undo button?", ["Queue<T>","HashSet<T>","Stack<T>","Array"], 2, "Undo reverses the most recent action first, which is LIFO behavior."],
+  ["What does list.Remove(1002) do?", ["Removes the item at index 1002","Removes the first item equal to 1002","Removes all items","Removes the last item"], 1, "Remove(value) removes by VALUE. RemoveAt(index) removes by POSITION."],
+  ["In panel.Children.Add(txtName); what is Children?", ["A method","A collection of controls","A string","A Dictionary"], 1, "Children is a collection, and Add appends a control to it, just like List.Add."]
+];
+
+function renderQuiz(){
+  const host = document.getElementById("quiz");
+  let answered = 0, correct = 0;
+  const scoreEl = document.getElementById("score");
+  function upd(){ scoreEl.textContent = "Score: " + correct + " / " + answered + "   (" + QUIZ.length + " questions)"; }
+  QUIZ.forEach(function(q, qi){
+    const d = document.createElement("div");
+    d.className = "q";
+    d.innerHTML = '<div class="qt">'+(qi+1)+'. '+esc(q[0])+'</div><div class="opts">'+q[1].map(function(o,oi){ return '<button class="opt" data-o="'+oi+'">'+esc(o)+'</button>'; }).join("")+'</div><div class="fb"></div>';
+    let done = false;
+    d.querySelectorAll(".opt").forEach(function(b){
+      b.addEventListener("click", function(){
+        if (done) return; done = true; answered++;
+        const oi = +b.dataset.o, ok = oi === q[2];
+        if (ok) correct++;
+        b.classList.add(ok ? "right" : "wrong");
+        d.querySelectorAll(".opt")[q[2]].classList.add("right");
+        const fb = d.querySelector(".fb");
+        fb.innerHTML = (ok ? '✅ <b style="color:var(--green)">Correct.</b> ' : '❌ <b style="color:var(--red)">Not quite.</b> ') + esc(q[3]);
+        fb.classList.add("show");
+        upd();
+      });
+    });
+    host.appendChild(d);
+  });
+  upd();
+}
+
+/* =====================================================================
+   TABS
+   ===================================================================== */
+const TABS = [
+  ["intro", "1 · What & Why"],
+  ["arrays", "2 · Arrays"],
+  ["lists", "3 · List<T>"],
+  ["dicts", "4 · Dictionary"],
+  ["stackqueue", "5 · Queue & Stack"],
+  ["sets", "6 · HashSet"],
+  ["choose", "7 · Choosing"],
+  ["gui", "8 · 🖥️ GUI Connection"],
+  ["practice", "9 · Practice"]
+];
+let current = 0;
+const nav = document.getElementById("tabs");
+TABS.forEach(function(t, i){
+  const b = document.createElement("button");
+  b.innerHTML = esc(t[1]) + '<span class="dot"></span>';
+  if (t[0] === "gui") b.classList.add("gui");
+  b.addEventListener("click", function(){ go(i); });
+  nav.appendChild(b);
+});
+
+function go(i){
+  if (i < 0 || i >= TABS.length) return;
+  current = i;
+  document.querySelectorAll("main section").forEach(function(s){ s.classList.toggle("active", s.id === TABS[i][0]); });
+  nav.querySelectorAll("button").forEach(function(b, bi){ b.classList.toggle("active", bi === i); if (bi === i) b.classList.add("visited"); });
+  document.getElementById("prevBtn").style.visibility = i === 0 ? "hidden" : "visible";
+  document.getElementById("nextBtn").textContent = i === TABS.length - 1 ? "🎉 Done" : "Next: " + TABS[i+1][1].replace(/^\d+ · /, "") + " →";
+  if (pinned){ pinned.classList.remove("sel"); pinned = null; pinEl.classList.remove("on"); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  try { history.replaceState(null, "", "#" + TABS[i][0]); } catch(e) {}
+}
+
+document.getElementById("prevBtn").addEventListener("click", function(){ go(current - 1); });
+document.getElementById("nextBtn").addEventListener("click", function(){ go(current + 1); });
+document.addEventListener("keydown", function(e){
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") go(current + 1);
+  if (e.key === "ArrowLeft") go(current - 1);
+});
+document.querySelectorAll(".analogy").forEach(function(c){
+  c.addEventListener("click", function(){
+    const id = c.dataset.go;
+    const idx = TABS.findIndex(function(t){ return t[0] === id; });
+    go(idx);
+  });
+});
+
+/* ---------- Boot ---------- */
+document.querySelectorAll(".example[data-ex]").forEach(renderExample);
+vizArray(); vizList(); vizDict(); vizSQ(); vizSet();
+renderScenarios(); renderQuiz();
+const startHash = location.hash.replace("#", "");
+const startIdx = TABS.findIndex(function(t){ return t[0] === startHash; });
+go(startIdx >= 0 ? startIdx : 0);
+</script>
+</body>
+</html>
