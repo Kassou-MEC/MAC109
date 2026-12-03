@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inheritance and Polymorphism in C#</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one dark lecture deck, sticky tab bar on top, each tab = definition first, then a full runnable file with a line-by-line explainer beside it. Single theme by choice (dark is easier to read on the classroom projector). */
+:root{
+  color-scheme:dark;
+  --bg:#131926; --surface:#1b2333; --surface-2:#232d41; --line:#33405a;
+  --text:#e9edf5; --muted:#9eabc2;
+  --parent:#f2b05e;   /* amber: parent / base class, main accent */
+  --child:#5ecfc0;    /* teal: child / derived class */
+  --good:#7bd88f; --bad:#ff8f8f;
+  --kw:#ff9e7a; --str:#e6d57e; --num:#c9a6ff; --fn:#8fbcff; --cm:#70809c;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,sans-serif;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,.def code,td code{background:var(--surface-2);padding:.08em .38em;border-radius:5px;color:var(--parent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--parent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 14px}
+.top .eyebrow{color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.top h1{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:800;margin:6px 0 8px}
+.top h1 .p{color:var(--parent)} .top h1 .c{color:var(--child)}
+.top p{margin:0;color:var(--muted);max-width:62ch}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(19,25,38,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs-in{max-width:1180px;margin:0 auto;padding:8px 20px;display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;background:none;border:1px solid transparent;border-radius:999px;padding:6px 13px;color:var(--muted);font-size:.93rem;white-space:nowrap}
+.tab:hover{color:var(--text);border-color:var(--line)}
+.tab[aria-selected="true"]{background:var(--parent);color:#1a1405;font-weight:700}
+.tab .n{font-family:var(--mono);font-size:.8em;opacity:.75;margin-right:5px}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+.panel{display:none;flex-direction:column;gap:22px}
+.panel.on{display:flex}
+.part{color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.panel h2{font-size:clamp(1.5rem,3.2vw,2.1rem);font-weight:800}
+.lead{margin:0;max-width:66ch;color:var(--text)}
+.def{background:var(--surface);border-left:4px solid var(--parent);border-radius:0 12px 12px 0;padding:16px 20px;max-width:780px;display:flex;flex-direction:column;gap:8px}
+.def.child{border-left-color:var(--child)}
+.def .term{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.def .label{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.def p{margin:0;max-width:64ch}
+.def .plain{color:var(--muted)}
+.remember{margin:0;padding:12px 16px;border:1px dashed var(--line);border-radius:10px;max-width:780px}
+.remember b{color:var(--parent)}
+.rules{margin:0;padding-left:1.2em;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+.nav button{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 16px}
+.nav button:hover{border-color:var(--parent)}
+.nav button[disabled]{visibility:hidden}
+</style>
+
+<header class="top">
+  <div class="eyebrow">MAC109 · Visual C# Programming · Lecture</div>
+  <h1><span class="p">Inheritance</span> and <span class="c">Polymorphism</span> in C#</h1>
+  <p>Eight short parts. Each one starts with a definition, then a complete program you can paste into VS Code. Hover over any line of code (or tap it) to read what that line does.</p>
+</header>
+
+<nav class="tabs" aria-label="Lecture parts"><div class="tabs-in" role="tablist" id="tablist"></div></nav>
+
+<main>
+
+<!-- ============ 1. INHERITANCE ============ -->
+<style>
+.tree{background:var(--surface);border-radius:14px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.tree-boxes{display:flex;flex-direction:column;align-items:center;gap:0}
+.tree-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.cls{background:var(--surface-2);border:2px solid var(--line);border-radius:10px;padding:10px 20px;font-family:var(--mono);font-weight:600;min-width:120px;text-align:center}
+.cls small{display:block;font-family:var(--body);font-weight:400;color:var(--muted);font-size:.75rem}
+.cls.parent{border-color:var(--parent)} .cls.kid{border-color:var(--child)}
+.cls[aria-pressed="true"]{background:#2c3852;box-shadow:0 0 0 3px rgba(242,176,94,.25)}
+.stem{width:2px;height:22px;background:var(--line)}
+.branch{width:min(60%,190px);height:2px;background:var(--line)}
+.legs{width:min(60%,190px);display:flex;justify-content:space-between}
+.legs i{width:2px;height:16px;background:var(--line)}
+.members h3{font-size:1.05rem;margin-bottom:10px}
+.members .grp{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:.85rem;padding:3px 10px;border-radius:999px;border:1px solid var(--parent);color:var(--parent)}
+.chip.inh{border-color:var(--child);color:var(--child);border-style:dashed}
+.chip.none{border-color:var(--line);color:var(--muted)}
+@media (max-width:720px){.tree{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="p-inheritance" data-name="inheritance" data-title="Inheritance">
+  <div class="part">Part 1 of 8</div>
+  <h2>Inheritance: one class builds on another</h2>
+  <div class="def">
+    <span class="label">Definition</span>
+    <span class="term">Inheritance</span>
+    <p>Inheritance lets a new class <b>reuse everything</b> from an existing class and then add its own parts. The existing class is the <b>base class</b> (parent). The new class is the <b>derived class</b> (child).</p>
+    <p class="plain">In plain words: a Student <i>is a</i> Person. So a Student already has a name and an age. We only write what is new about a student.</p>
+  </div>
+  <p class="lead">In C#, the colon means "inherits from": <code>class Student : Person</code>. Click a class below to see what it owns and what it receives from its parent.</p>
+
+  <div class="tree">
+    <div class="tree-boxes">
+      <button class="cls parent" data-cls="Person" aria-pressed="false">Person<small>base class</small></button>
+      <div class="stem"></div><div class="branch"></div><div class="legs"><i></i><i></i></div>
+      <div class="tree-row">
+        <button class="cls kid" data-cls="Student" aria-pressed="true">Student<small>derived class</small></button>
+        <button class="cls kid" data-cls="Teacher" aria-pressed="false">Teacher<small>derived class</small></button>
+      </div>
+    </div>
+    <div class="members" id="members" aria-live="polite"></div>
+  </div>
+
+  <div class="ex" data-ex="e1"></div>
+  <p class="remember"><b>Remember:</b> the test for inheritance is the phrase "is a". A Student is a Person: good. A Car is a Wheel: wrong, so do not inherit.</p>
+</section>
+
+<!-- ============ 2. CONSTRUCTORS ============ -->
+<section class="panel" id="p-constructors" data-name="constructors" data-title="Constructors">
+  <div class="part">Part 2 of 8</div>
+  <h2>Constructors: the parent is built first</h2>
+  <div class="def">
+    <span class="label">Definition</span>
+    <span class="term">The <code>base(...)</code> call</span>
+    <p>A child object contains a parent part. When you create the child, C# builds the <b>parent part first</b>. The child constructor uses <code>: base(...)</code> to send values up to the parent constructor.</p>
+    <p class="plain">In plain words: before a Student can exist, the Person inside it needs its name and age. <code>base(name, age)</code> hands them over.</p>
+  </div>
+  <div class="ex" data-ex="e2"></div>
+  <p class="remember"><b>Remember:</b> the order is always parent constructor, then child constructor. Look at the first two lines of the output.</p>
+</section>
+
+<!-- ============ 3. POLYMORPHISM ============ -->
+<style>
+.picker{background:var(--surface);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:780px}
+.picker .q{margin:0;font-weight:700}
+.picker .opts{display:flex;gap:8px;flex-wrap:wrap}
+.picker .opts button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-family:var(--mono);font-size:.9rem}
+.picker .opts button[aria-pressed="true"]{border-color:var(--child);color:var(--child);background:#1f3340}
+.picker pre{margin:0;background:#0d121c;border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:.9rem;overflow-x:auto;line-height:1.7}
+.picker .out{color:var(--good)}
+.picker .why{margin:0;color:var(--muted)}
+</style>
+<section class="panel" id="p-polymorphism" data-name="polymorphism" data-title="Polymorphism">
+  <div class="part">Part 3 of 8</div>
+  <h2>Polymorphism: same call, different behavior</h2>
+  <div class="def child">
+    <span class="label">Definition</span>
+    <span class="term">Polymorphism</span>
+    <p>Polymorphism means "many forms". The <b>same method call</b> does different things depending on the <b>actual object</b> that receives it.</p>
+    <p class="plain">In plain words: tell every person "describe yourself". A student answers as a student, a teacher answers as a teacher. You say one thing and each object responds in its own way.</p>
+  </div>
+  <p class="lead">Two keywords make it work, and they always come as a pair:</p>
+  <ul class="rules">
+    <li><code>virtual</code> goes in the parent. It means "children are allowed to replace this method".</li>
+    <li><code>override</code> goes in the child. It means "here is my own version of that method".</li>
+  </ul>
+
+  <div class="picker">
+    <p class="q">Try it. The variable type stays <code>Person</code>. Change the object:</p>
+    <div class="opts" id="pickOpts">
+      <button data-k="Person" aria-pressed="false">new Person("Sam")</button>
+      <button data-k="Student" aria-pressed="true">new Student("Amina")</button>
+      <button data-k="Teacher" aria-pressed="false">new Teacher("Mr. Lee")</button>
+    </div>
+    <pre id="pickCode"></pre>
+    <p class="why" id="pickWhy" aria-live="polite"></p>
+  </div>
+
+  <div class="ex" data-ex="e3"></div>
+  <p class="remember"><b>Remember:</b> the <b>object</b> decides which method runs. The variable type does not.</p>
+</section>
+
+<!-- ============ 4. BASE KEYWORD ============ -->
+<section class="panel" id="p-extend" data-name="extend" data-title="Extending a method">
+  <div class="part">Part 4 of 8</div>
+  <h2>Extending a method with <code>base.</code></h2>
+  <div class="def">
+    <span class="label">Definition</span>
+    <span class="term"><code>base.Method()</code></span>
+    <p>Inside an override, <code>base.Method()</code> runs the <b>parent's version</b> of that method. Use it when the child wants to keep the parent's work and add a little more.</p>
+    <p class="plain">In plain words: "do what my parent does, then do my extra step."</p>
+  </div>
+  <div class="ex" data-ex="e4"></div>
+  <p class="remember"><b>Remember:</b> an override can <b>replace</b> the parent method (Part 3) or <b>extend</b> it with <code>base.</code> (this part).</p>
+</section>
+
+<!-- ============ 5. MANY FORMS ============ -->
+<section class="panel" id="p-loop" data-name="one-loop" data-title="One loop, many forms">
+  <div class="part">Part 5 of 8</div>
+  <h2>One loop, many forms</h2>
+  <div class="def child">
+    <span class="label">Why polymorphism is useful</span>
+    <span class="term">A parent variable can hold any child</span>
+    <p>Because a Dog <i>is an</i> Animal, a variable of type <code>Animal</code> can hold a Dog, a Cat, or any other child. So one array and one loop can handle every kind of animal, with no <code>if</code> statements.</p>
+    <p class="plain">In plain words: the loop does not need to know which animal it has. It calls <code>Speak()</code> and the object does the rest.</p>
+  </div>
+  <div class="ex" data-ex="e5"></div>
+  <p class="remember"><b>Remember:</b> <code>Cow</code> has no override, so it uses the method it inherited. Overriding is optional for a <code>virtual</code> method.</p>
+</section>
+
+<!-- ============ 6. ABSTRACT ============ -->
+<section class="panel" id="p-abstract" data-name="abstract" data-title="Abstract classes">
+  <div class="part">Part 6 of 8</div>
+  <h2>Abstract classes: a parent that is only a template</h2>
+  <div class="def">
+    <span class="label">Definition</span>
+    <span class="term">Abstract class and abstract method</span>
+    <p>An <b>abstract class</b> cannot be created with <code>new</code>. It exists only to be inherited. An <b>abstract method</b> has no body, and every child <b>must</b> override it.</p>
+    <p class="plain">In plain words: "shape" is an idea. You can draw a rectangle or a circle, never just "a shape". Every real shape must say how to compute its own area.</p>
+  </div>
+  <ul class="rules">
+    <li><code>virtual</code>: the parent has a version, and the child <b>may</b> override it.</li>
+    <li><code>abstract</code>: the parent has no version, and the child <b>must</b> override it.</li>
+  </ul>
+  <div class="ex" data-ex="e6"></div>
+  <p class="remember"><b>Remember:</b> <code>new Shape()</code> is a compile error. <code>new Circle(2)</code> is fine.</p>
+</section>
+
+<!-- ============ 7. TOSTRING ============ -->
+<section class="panel" id="p-tostring" data-name="tostring" data-title="ToString()">
+  <div class="part">Part 7 of 8</div>
+  <h2>You already inherit: <code>ToString()</code></h2>
+  <div class="def child">
+    <span class="label">Good to know</span>
+    <span class="term">Every class inherits from <code>object</code></span>
+    <p>Every C# class has a hidden parent called <code>object</code>. It gives each class a <code>virtual</code> method named <code>ToString()</code>. Override it to choose how your object appears as text.</p>
+    <p class="plain">In plain words: without an override, printing a student shows only the class name, <code>Student</code>. With an override, it shows whatever you decide.</p>
+  </div>
+  <div class="ex" data-ex="e7"></div>
+  <p class="remember"><b>Remember:</b> <code>Console.WriteLine(s)</code> calls <code>s.ToString()</code> for you. That is polymorphism working inside .NET itself.</p>
+</section>
+
+<!-- ============ 8. REVIEW ============ -->
+<style>
+.sheet{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden}
+.sheet th,.sheet td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.sheet th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sheet tr:last-child td{border-bottom:0}
+.sheet-wrap{overflow-x:auto;max-width:860px}
+.quiz{display:flex;flex-direction:column;gap:16px;max-width:780px}
+.qz{background:var(--surface);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.qz .qt{margin:0;font-weight:700}
+.qz .as{display:flex;flex-direction:column;gap:6px}
+.qz .as button{text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.qz .as button:hover{border-color:var(--muted)}
+.qz .as button.right{border-color:var(--good);color:var(--good)}
+.qz .as button.wrong{border-color:var(--bad);color:var(--bad)}
+.qz .fb{margin:0;color:var(--muted);min-height:1.6em}
+.score{font-family:var(--display);font-weight:800;font-size:1.15rem}
+</style>
+<section class="panel" id="p-review" data-name="review" data-title="Review">
+  <div class="part">Part 8 of 8</div>
+  <h2>Review and quick check</h2>
+  <div class="sheet-wrap">
+  <table class="sheet">
+    <thead><tr><th>You write</th><th>Where</th><th>It means</th></tr></thead>
+    <tbody>
+      <tr><td><code>class Student : Person</code></td><td>child class</td><td>Student inherits everything public from Person.</td></tr>
+      <tr><td><code>: base(name, age)</code></td><td>child constructor</td><td>Run the parent constructor first with these values.</td></tr>
+      <tr><td><code>virtual</code></td><td>parent method</td><td>Children may replace this method.</td></tr>
+      <tr><td><code>override</code></td><td>child method</td><td>This is my version of the parent's method.</td></tr>
+      <tr><td><code>base.Method()</code></td><td>inside an override</td><td>Run the parent's version, then continue.</td></tr>
+      <tr><td><code>abstract</code></td><td>parent class or method</td><td>Template only. Children must provide the method.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Quick check</h3>
+  <div class="quiz" id="quiz"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+</section>
+
+<div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+</main>
+
+<!-- ============ EXAMPLE COMPONENT STYLES ============ -->
+<style>
+.ex{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ex-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ex-tag{font-family:var(--mono);font-size:.78rem;background:var(--parent);color:#1a1405;border-radius:6px;padding:2px 8px;font-weight:600}
+.ex-head h3{font-size:1.1rem;flex:1;min-width:200px}
+.ex-head button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:.88rem}
+.ex-head button:hover{border-color:var(--parent)}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.code{background:#0d121c;border-radius:10px;padding:10px 0;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.75}
+.ln{display:flex;min-width:max-content;padding:0 14px 0 0;border-left:3px solid transparent}
+.ln .no{flex:none;width:3.2em;text-align:right;padding-right:1em;color:#4b5873;user-select:none}
+.ln .src{white-space:pre}
+.ln.has{cursor:help}
+.ln.has:hover{background:#18202f}
+.ln.act{background:#202b40;border-left-color:var(--parent)}
+.ln:focus-visible{outline-offset:-2px}
+.k{color:var(--kw)} .s{color:var(--str)} .n{color:var(--num)} .f{color:var(--fn)} .t{color:var(--child)} .c{color:var(--cm);font-style:italic} .i{color:var(--text)}
+.side{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px}
+.explain{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:150px}
+.explain .lab{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--parent);margin-bottom:6px}
+.explain .lc{display:block;font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:pre-wrap;word-break:break-word;margin-bottom:8px}
+.explain p{margin:0}
+.explain code{background:#161d2b;padding:.08em .38em;border-radius:5px;color:var(--parent)}
+.term{background:#0a0e15;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.term .bar{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--line)}
+.term pre{margin:0;padding:10px 12px;font-family:var(--mono);font-size:.85rem;color:var(--good);white-space:pre-wrap;min-height:3em}
+@media (max-width:860px){
+  .ex-grid{grid-template-columns:minmax(0,1fr)}
+  .side{display:contents}
+  .explain{position:sticky;bottom:10px;z-index:2;min-height:0;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+}
+</style>
+
+<script>
+/* ---------- Example programs. Each line: code @@ explanation. [[x]] marks inline code. ---------- */
+var EX = {
+e1: { n: 1, title: "Your first inheritance", out: ["Hi, I am Amina and I am 20 years old.", "Amina is studying Computer Science."], src: `
+using System; @@ Gives the program access to [[Console]], which we use to print text.
+
+class Person @@ The base class (parent). It holds what every person has in common.
+{
+    public string Name { get; set; } = ""; @@ A property that stores the person's name. [[public]] means other classes can use it, including children. It starts as empty text.
+    public int Age { get; set; } @@ A property that stores the age as a whole number.
+
+    public void Introduce() @@ A method that every Person can run. Children will receive it too.
+    {
+        Console.WriteLine($"Hi, I am {Name} and I am {Age} years old."); @@ Prints a sentence. The [[{Name}]] and [[{Age}]] parts are replaced by the object's own values.
+    }
+}
+
+class Student : Person @@ The key line. The colon means "inherits from". Student is the derived class (child) and Person is its parent.
+{
+    public string Major { get; set; } = ""; @@ Something new that only students have. Name and Age are not written again because they are inherited.
+
+    public void Study() @@ A new method that only Student has. A plain Person cannot call it.
+    {
+        Console.WriteLine($"{Name} is studying {Major}."); @@ Uses [[Name]], which was declared in Person. The child can use it as if it were its own.
+    }
+}
+
+class Program @@ The class that holds the starting point of the program.
+{
+    static void Main() @@ The program starts running here.
+    {
+        Student s = new Student(); @@ Creates one Student object. Inside it there is a Person part (Name, Age) and a Student part (Major).
+        s.Name = "Amina"; @@ Sets [[Name]]. It works on a Student because Student inherited it from Person.
+        s.Age = 20; @@ Sets [[Age]], also inherited from Person.
+        s.Major = "Computer Science"; @@ Sets [[Major]], which Student declared itself.
+
+        s.Introduce(); @@ Calls a method written in Person. Student never wrote it, but inherited it.
+        s.Study(); @@ Calls the method written in Student.
+    }
+}` },
+
+e2: { n: 2, title: "Passing values up with base(...)", out: ["Person constructor runs", "Student constructor runs", "Amina, 20, Computer Science"], src: `
+using System; @@ Gives access to [[Console]].
+
+class Person @@ The base class.
+{
+    public string Name { get; set; } @@ Stores the name.
+    public int Age { get; set; } @@ Stores the age.
+
+    public Person(string name, int age) @@ The Person constructor. It runs when a Person is created and needs two values.
+    {
+        Name = name; @@ Copies the value received into the [[Name]] property.
+        Age = age; @@ Copies the value received into the [[Age]] property.
+        Console.WriteLine("Person constructor runs"); @@ A message so we can see when this constructor runs.
+    }
+}
+
+class Student : Person @@ Student inherits from Person.
+{
+    public string Major { get; set; } @@ The one property that Student adds.
+
+    public Student(string name, int age, string major) : base(name, age) @@ The Student constructor takes three values. [[: base(name, age)]] sends the first two up to the Person constructor, which runs first.
+    {
+        Major = major; @@ Student only stores what is new. Person already stored the name and age.
+        Console.WriteLine("Student constructor runs"); @@ This prints second, which proves the parent was built first.
+    }
+}
+
+class Program @@ Holds the starting point.
+{
+    static void Main() @@ The program starts here.
+    {
+        Student s = new Student("Amina", 20, "Computer Science"); @@ Creates a Student in one line. C# runs the Person constructor, then the Student constructor.
+        Console.WriteLine($"{s.Name}, {s.Age}, {s.Major}"); @@ Prints all three values to show that both constructors did their job.
+    }
+}` },
+
+e3: { n: 3, title: "virtual and override", out: ["Sam is a person.", "Amina is a student.", "Mr. Lee is a teacher."], src: `
+using System; @@ Gives access to [[Console]].
+
+class Person @@ The base class.
+{
+    public string Name { get; set; } @@ Stores the name.
+
+    public Person(string name) @@ Constructor: every Person needs a name.
+    {
+        Name = name; @@ Saves the name.
+    }
+
+    public virtual void Describe() @@ [[virtual]] gives children permission to replace this method with their own version.
+    {
+        Console.WriteLine($"{Name} is a person."); @@ The default behavior, used when the object is a plain Person.
+    }
+}
+
+class Student : Person @@ Student inherits from Person.
+{
+    public Student(string name) : base(name) @@ Passes the name up to the Person constructor.
+    {
+    }
+
+    public override void Describe() @@ [[override]] replaces the parent's Describe. The name, return type and parameters must match the parent's method exactly.
+    {
+        Console.WriteLine($"{Name} is a student."); @@ The Student version of the behavior.
+    }
+}
+
+class Teacher : Person @@ A second child of Person.
+{
+    public Teacher(string name) : base(name) @@ Passes the name up to Person.
+    {
+    }
+
+    public override void Describe() @@ Teacher gives its own version too.
+    {
+        Console.WriteLine($"{Name} is a teacher."); @@ The Teacher version of the behavior.
+    }
+}
+
+class Program @@ Holds the starting point.
+{
+    static void Main() @@ The program starts here.
+    {
+        Person p1 = new Person("Sam"); @@ A Person variable holding a Person object.
+        Person p2 = new Student("Amina"); @@ A Person variable holding a Student object. Allowed, because a Student is a Person.
+        Person p3 = new Teacher("Mr. Lee"); @@ A Person variable holding a Teacher object.
+
+        p1.Describe(); @@ The object is a Person, so Person's version runs.
+        p2.Describe(); @@ Same call, but the object is a Student, so Student's version runs. This is polymorphism.
+        p3.Describe(); @@ Same call again. The object is a Teacher, so Teacher's version runs.
+    }
+}` },
+
+e4: { n: 4, title: "Keep the parent's work, then add more", out: ["Name: Sara", "Salary: 85000", "Team size: 6"], src: `
+using System; @@ Gives access to [[Console]].
+
+class Employee @@ The base class.
+{
+    public string Name { get; set; } @@ Stores the employee's name.
+    public double Salary { get; set; } @@ Stores the salary. [[double]] allows decimals.
+
+    public Employee(string name, double salary) @@ Constructor: needs a name and a salary.
+    {
+        Name = name; @@ Saves the name.
+        Salary = salary; @@ Saves the salary.
+    }
+
+    public virtual void PrintInfo() @@ [[virtual]], so children can change it.
+    {
+        Console.WriteLine($"Name: {Name}"); @@ Prints the name.
+        Console.WriteLine($"Salary: {Salary}"); @@ Prints the salary.
+    }
+}
+
+class Manager : Employee @@ A Manager is an Employee with something extra.
+{
+    public int TeamSize { get; set; } @@ The extra data: how many people the manager leads.
+
+    public Manager(string name, double salary, int teamSize) : base(name, salary) @@ Sends name and salary up to the Employee constructor.
+    {
+        TeamSize = teamSize; @@ Saves the part that only Manager has.
+    }
+
+    public override void PrintInfo() @@ Manager's own version of PrintInfo.
+    {
+        base.PrintInfo(); @@ Runs the parent's PrintInfo first, so the name and salary are printed without rewriting that code.
+        Console.WriteLine($"Team size: {TeamSize}"); @@ Then adds the one line that is special to a Manager.
+    }
+}
+
+class Program @@ Holds the starting point.
+{
+    static void Main() @@ The program starts here.
+    {
+        Manager m = new Manager("Sara", 85000, 6); @@ Creates a Manager with a name, a salary and a team size.
+        m.PrintInfo(); @@ Runs Manager's version, which runs Employee's version inside it. Three lines are printed.
+    }
+}` },
+
+e5: { n: 5, title: "One array, one loop, three behaviors", out: ["Woof!", "Meow!", "Some animal sound"], src: `
+using System; @@ Gives access to [[Console]].
+
+class Animal @@ The base class for all animals.
+{
+    public virtual void Speak() @@ A [[virtual]] method: each animal may speak in its own way.
+    {
+        Console.WriteLine("Some animal sound"); @@ The default sound, used by any child that does not override Speak.
+    }
+}
+
+class Dog : Animal @@ A Dog is an Animal.
+{
+    public override void Speak() @@ Dog replaces Speak with its own version.
+    {
+        Console.WriteLine("Woof!"); @@ What a Dog prints.
+    }
+}
+
+class Cat : Animal @@ A Cat is an Animal.
+{
+    public override void Speak() @@ Cat replaces Speak too.
+    {
+        Console.WriteLine("Meow!"); @@ What a Cat prints.
+    }
+}
+
+class Cow : Animal @@ A Cow is an Animal. Notice the empty body: it does not override anything.
+{
+}
+
+class Program @@ Holds the starting point.
+{
+    static void Main() @@ The program starts here.
+    {
+        Animal[] animals = { new Dog(), new Cat(), new Cow() }; @@ One array of type Animal that holds three different kinds of objects. Allowed because each one is an Animal.
+
+        foreach (Animal a in animals) @@ Visits each object in the array. The loop only knows that [[a]] is some Animal.
+        {
+            a.Speak(); @@ One line, three results. Each object runs its own Speak. Cow has no override, so it uses Animal's version.
+        }
+    }
+}` },
+
+e6: { n: 6, title: "An abstract Shape", out: ["Area = 20", "Area = 12.566370614359172"], src: `
+using System; @@ Gives access to [[Console]] and [[Math]].
+
+abstract class Shape @@ [[abstract]] makes Shape a template. You cannot write [[new Shape()]].
+{
+    public abstract double Area(); @@ An abstract method: no body, only a semicolon. It is a promise that every child will provide an Area method.
+
+    public void PrintArea() @@ A normal method. Abstract classes can still contain finished code that children inherit.
+    {
+        Console.WriteLine($"Area = {Area()}"); @@ Calls Area(). Shape does not know the formula, but the real object does.
+    }
+}
+
+class Rectangle : Shape @@ A Rectangle is a Shape.
+{
+    public double Width { get; set; } @@ Stores the width.
+    public double Height { get; set; } @@ Stores the height.
+
+    public Rectangle(double width, double height) @@ Constructor: a rectangle needs a width and a height.
+    {
+        Width = width; @@ Saves the width.
+        Height = height; @@ Saves the height.
+    }
+
+    public override double Area() @@ Required. Without this override, the program does not compile.
+    {
+        return Width * Height; @@ The rectangle formula: width times height.
+    }
+}
+
+class Circle : Shape @@ A Circle is a Shape.
+{
+    public double Radius { get; set; } @@ Stores the radius.
+
+    public Circle(double radius) @@ Constructor: a circle needs a radius.
+    {
+        Radius = radius; @@ Saves the radius.
+    }
+
+    public override double Area() @@ Circle keeps the promise with its own formula.
+    {
+        return Math.PI * Radius * Radius; @@ The circle formula: pi times radius squared. [[Math.PI]] is built into C#.
+    }
+}
+
+class Program @@ Holds the starting point.
+{
+    static void Main() @@ The program starts here.
+    {
+        Shape[] shapes = { new Rectangle(4, 5), new Circle(2) }; @@ The array type is Shape, but the objects are real shapes. A Shape variable can hold any child.
+
+        foreach (Shape s in shapes) @@ Visits each shape in the array.
+        {
+            s.PrintArea(); @@ Runs the inherited PrintArea, which calls the correct Area for each object.
+        }
+    }
+}` },
+
+e7: { n: 7, title: "Overriding ToString()", out: ["Amina (ID 1042)"], src: `
+using System; @@ Gives access to [[Console]].
+
+class Student @@ No colon here, but Student still inherits from the built-in class [[object]].
+{
+    public string Name { get; set; } @@ Stores the name.
+    public int Id { get; set; } @@ Stores the student ID.
+
+    public Student(string name, int id) @@ Constructor: needs a name and an ID.
+    {
+        Name = name; @@ Saves the name.
+        Id = id; @@ Saves the ID.
+    }
+
+    public override string ToString() @@ Replaces the ToString method inherited from [[object]]. It must return a string.
+    {
+        return $"{Name} (ID {Id})"; @@ The text that represents this student.
+    }
+}
+
+class Program @@ Holds the starting point.
+{
+    static void Main() @@ The program starts here.
+    {
+        Student s = new Student("Amina", 1042); @@ Creates a student.
+        Console.WriteLine(s); @@ WriteLine calls [[s.ToString()]] for you. Without the override, this line would print only "Student".
+    }
+}` }
+};
+
+/* ---------- Tiny C# highlighter ---------- */
+var KW = "using class public private protected static void string int double bool new return virtual override abstract base foreach in if else get set this".split(" ");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hl(line){
+  var re = /(\/\/.*$)|(\$?"(?:[^"\\]|\\.)*")|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g, out = "", last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    var tok = m[0], end = m.index + tok.length;
+    if (m[1]) out += '<span class="c">' + esc(tok) + '</span>';
+    else if (m[2]) out += '<span class="s">' + esc(tok).replace(/\{[^}]*\}/g, function(x){return '<span class="i">' + x + '</span>';}) + '</span>';
+    else if (m[3]) out += '<span class="n">' + tok + '</span>';
+    else if (KW.indexOf(tok) >= 0) out += '<span class="k">' + tok + '</span>';
+    else if (line.charAt(end) === "(" && !/new $/.test(line.slice(0, m.index))) out += '<span class="f">' + tok + '</span>';
+    else if (/^[A-Z]/.test(tok)) out += '<span class="t">' + tok + '</span>';
+    else out += tok;
+    last = end;
+  }
+  return out + esc(line.slice(last));
+}
+function rich(s){return esc(s).replace(/\[\[(.+?)\]\]/g, "<code>$1</code>");}
+
+/* ---------- Render each example ---------- */
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll(".ex").forEach(function(box){
+  var ex = EX[box.dataset.ex];
+  var rows = ex.src.replace(/^\n/, "").split("\n").map(function(l){
+    var i = l.indexOf("@@");
+    return i < 0 ? {code: l.replace(/\s+$/, ""), why: ""} : {code: l.slice(0, i).replace(/\s+$/, ""), why: l.slice(i + 2).trim()};
+  });
+  var html = '<div class="ex-head"><span class="ex-tag">Example ' + ex.n + '</span><h3>' + ex.title + '</h3>' +
+    '<button type="button" class="copy">Copy code</button><button type="button" class="run">Run again</button></div>' +
+    '<div class="ex-grid"><div class="code" role="group" aria-label="C# code, Program.cs">';
+  rows.forEach(function(r, i){
+    html += '<div class="ln' + (r.why ? ' has" tabindex="0' : '') + '" data-i="' + i + '"><span class="no">' + (i + 1) + '</span><span class="src">' + (hl(r.code) || " ") + '</span></div>';
+  });
+  html += '</div><div class="side"><div class="explain" aria-live="polite"><div class="lab">Line explanation</div><p>Hover over a line of code, or tap it, to see what it does.</p></div>' +
+    '<div class="term"><div class="bar">Terminal output</div><pre></pre></div></div></div>';
+  box.innerHTML = html;
+
+  var explain = box.querySelector(".explain"), term = box.querySelector(".term pre"), active = null;
+  function show(el){
+    if (!el || !el.classList.contains("has") || el === active) return;
+    if (active) active.classList.remove("act");
+    active = el; el.classList.add("act");
+    var r = rows[+el.dataset.i];
+    explain.innerHTML = '<div class="lab">Line ' + (+el.dataset.i + 1) + '</div><span class="lc">' + esc(r.code.trim()) + '</span><p>' + rich(r.why) + '</p>';
+  }
+  var code = box.querySelector(".code");
+  ["mouseover", "focusin", "click"].forEach(function(ev){
+    code.addEventListener(ev, function(e){ show(e.target.closest(".ln")); });
+  });
+
+  var timer = null;
+  function run(animate){
+    clearInterval(timer);
+    if (!animate || reduce) { term.textContent = ex.out.join("\n"); return; }
+    term.textContent = ""; var i = 0;
+    timer = setInterval(function(){
+      term.textContent += (i ? "\n" : "") + ex.out[i]; i++;
+      if (i >= ex.out.length) clearInterval(timer);
+    }, 380);
+  }
+  run(false);
+  box.querySelector(".run").addEventListener("click", function(){ run(true); });
+  box.querySelector(".copy").addEventListener("click", function(e){
+    var btn = e.currentTarget, text = rows.map(function(r){return r.code;}).join("\n") + "\n";
+    function done(ok){ btn.textContent = ok ? "Copied" : "Select and copy manually"; setTimeout(function(){ btn.textContent = "Copy code"; }, 1600); }
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (err) {}
+      ta.remove(); done(ok);
+    }
+    try { navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback); } catch (err) { fallback(); }
+  });
+});
+
+/* ---------- Part 1: class tree ---------- */
+var MEMBERS = {
+  Person:  {own: ["Name", "Age", "Introduce()"], inh: []},
+  Student: {own: ["Major", "Study()"], inh: ["Name", "Age", "Introduce()"]},
+  Teacher: {own: ["Subject", "Teach()"], inh: ["Name", "Age", "Introduce()"]}
+};
+function showMembers(name){
+  var m = MEMBERS[name], chip = function(c){ return function(x){ return '<span class="chip ' + c + '">' + x + '</span>'; }; };
+  document.getElementById("members").innerHTML = '<h3>' + name + ' can use</h3>' +
+    '<div class="grp">Written in ' + name + '</div><div class="chips">' + m.own.map(chip("")).join("") + '</div>' +
+    '<div class="grp">Inherited from Person</div><div class="chips">' + (m.inh.length ? m.inh.map(chip("inh")).join("") : '<span class="chip none">nothing, Person is the parent</span>') + '</div>';
+  document.querySelectorAll(".cls").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.cls === name); });
+}
+document.querySelectorAll(".cls").forEach(function(b){ b.addEventListener("click", function(){ showMembers(b.dataset.cls); }); });
+showMembers("Student");
+
+/* ---------- Part 3: which method runs ---------- */
+var PICK = {
+  Person:  {ctor: 'new Person("Sam")', out: "Sam is a person.", why: "The object is a Person, so Person's own Describe() runs."},
+  Student: {ctor: 'new Student("Amina")', out: "Amina is a student.", why: "The variable type is Person, but the object is a Student. C# looks at the object and runs Student's override."},
+  Teacher: {ctor: 'new Teacher("Mr. Lee")', out: "Mr. Lee is a teacher.", why: "Same variable type, same call. The object is a Teacher, so Teacher's override runs."}
+};
+function pick(k){
+  var p = PICK[k];
+  document.getElementById("pickCode").innerHTML = hl("Person p = " + p.ctor + ";") + "\n" + hl("p.Describe();") + '\n<span class="out">&gt; ' + esc(p.out) + '</span>';
+  document.getElementById("pickWhy").textContent = p.why;
+  document.querySelectorAll("#pickOpts button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.k === k); });
+}
+document.querySelectorAll("#pickOpts button").forEach(function(b){ b.addEventListener("click", function(){ pick(b.dataset.k); }); });
+pick("Student");
+
+/* ---------- Part 8: quiz ---------- */
+var QUIZ = [
+  {q: "Which line makes Student inherit from Person?", a: ["class Student : Person", "class Student inherits Person", "class Person : Student"], ok: 0, why: "The child comes first, then a colon, then the parent."},
+  {q: "A parent method must be marked with which keyword before a child can override it?", a: ["override", "virtual", "base"], ok: 1, why: "virtual goes in the parent. override goes in the child. (abstract also works, as in Part 6.)"},
+  {q: 'Person p = new Student("Amina");  p.Describe();  Both classes have Describe (virtual in Person, override in Student). Which one runs?', a: ["Person's version", "Student's version", "Both, one after the other"], ok: 1, why: "The object is a Student, and the object decides."},
+  {q: "In a Student constructor, what does  : base(name, age)  do?", a: ["Creates a second object", "Runs the Person constructor with those values", "Copies the Student into a Person"], ok: 1, why: "The parent part is built first, using the values passed to base."},
+  {q: "Shape is an abstract class. What happens with  new Shape() ?", a: ["It creates an empty shape", "It creates a Rectangle by default", "The program does not compile"], ok: 2, why: "An abstract class is a template only. Create one of its children."}
+];
+var answered = 0, correct = 0;
+QUIZ.forEach(function(item, qi){
+  var d = document.createElement("div"); d.className = "qz";
+  d.innerHTML = '<p class="qt">' + (qi + 1) + '. ' + esc(item.q) + '</p><div class="as">' +
+    item.a.map(function(t, ai){ return '<button type="button" data-a="' + ai + '">' + esc(t) + '</button>'; }).join("") + '</div><p class="fb"></p>';
+  var locked = false;
+  d.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (locked) return; locked = true; answered++;
+      var right = +b.dataset.a === item.ok; if (right) correct++;
+      b.classList.add(right ? "right" : "wrong");
+      d.querySelector('[data-a="' + item.ok + '"]').classList.add("right");
+      d.querySelector(".fb").textContent = (right ? "Correct. " : "Not this one. ") + item.why;
+      document.getElementById("score").textContent = "Score: " + correct + " of " + answered + " answered" + (answered === QUIZ.length ? " (all done)" : "");
+    });
+  });
+  document.getElementById("quiz").appendChild(d);
+});
+
+/* ---------- Tabs, routed on the hash ---------- */
+var panels = [].slice.call(document.querySelectorAll(".panel")), tablist = document.getElementById("tablist"), current = 0;
+panels.forEach(function(p, i){
+  var b = document.createElement("button");
+  b.className = "tab"; b.setAttribute("role", "tab"); b.id = "tab-" + p.dataset.name; b.setAttribute("aria-controls", p.id);
+  b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + p.dataset.title;
+  b.addEventListener("click", function(){ go(i, true); });
+  tablist.appendChild(b);
+  p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", b.id);
+});
+function go(i, user){
+  current = Math.max(0, Math.min(panels.length - 1, i));
+  panels.forEach(function(p, j){ p.classList.toggle("on", j === current); });
+  [].forEach.call(tablist.children, function(b, j){ b.setAttribute("aria-selected", j === current); });
+  document.getElementById("prev").disabled = current === 0;
+  document.getElementById("next").disabled = current === panels.length - 1;
+  if (user) {
+    try { history.replaceState(null, "", "#" + panels[current].dataset.name); } catch (e) { location.hash = panels[current].dataset.name; }
+    tablist.children[current].scrollIntoView({block: "nearest", inline: "center"});
+    window.scrollTo(0, Math.min(window.scrollY, document.querySelector(".tabs").offsetTop));
+  }
+}
+function fromHash(){
+  var name = location.hash.slice(1), i = panels.findIndex(function(p){ return p.dataset.name === name; });
+  go(i < 0 ? 0 : i, false);
+}
+document.getElementById("prev").addEventListener("click", function(){ go(current - 1, true); });
+document.getElementById("next").addEventListener("click", function(){ go(current + 1, true); });
+document.addEventListener("keydown", function(e){
+  if (e.target.closest("button, .ln, input, textarea")) return;
+  if (e.key === "ArrowRight") go(current + 1, true);
+  if (e.key === "ArrowLeft") go(current - 1, true);
+});
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>
