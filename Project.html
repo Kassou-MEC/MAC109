@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Students Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: a clear, friendly code walkthrough for students; precise, not chatty.
+   IDEA: a metro map: one line runs from an empty window to the finished app, each station a build step.
+   PICTURE: the program's real output, rebuilt live and working, at the top.
+   COLOUR and TYPE: white ground, metro line colours (red, blue, amber, green) as accents; Figtree 800 + Figtree, JetBrains Mono for code.
+   LAYOUT: title, live window, anatomy (window part ↔ code lines), the line of 8 stations, behaviour table, full code. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e8ebf0);--mut:light-dark(#4b5563,#a3acb9);--rule:light-dark(#e5e7eb,#262b33);--soft:light-dark(#f4f5f7,#161a21);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--code:#0f172a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
+.lede{font-size:17px;color:var(--mut);max-width:68ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:12px}
+.top h1{font-size:clamp(32px,4.6vw,52px)}
+.line{display:flex;align-items:center;gap:0;margin-top:22px;max-width:520px}
+.line i{height:8px;flex:1;border-radius:4px}.line b{width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--ink);flex:none;margin:0 -2px;position:relative;z-index:1}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.nav a{flex:none;text-decoration:none;color:var(--ink);border:1.5px solid var(--rule);padding:8px 14px;border-radius:22px;font-weight:600;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{border-color:var(--ink)}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Students Management System: the C# code and what it draws</h1>
+<p class="lede">One Avalonia window, built entirely in C# with no XAML. Below is the window the code produces (working, so try it), which lines draw each part, the eight steps to build it, and the full <code>MainWindow.cs</code>.</p>
+<div class="line" aria-hidden="true"><i style="background:var(--red)"></i><b></b><i style="background:var(--blue)"></i><b></b><i style="background:var(--amber)"></i><b></b><i style="background:var(--green)"></i></div>
+<nav class="nav scroll" aria-label="Sections"><a href="#output">The output</a><a href="#anatomy">Part by part</a><a href="#steps">Build steps</a><a href="#behaviour">Behaviour</a><a href="#code">Full code</a></nav>
+</div></header>
+
+<style>
+.out{background:var(--soft)}
+.win{max-width:1000px;margin:18px auto 0;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;background:#F1F5F9;color:#0F172A;box-shadow:0 24px 60px -20px rgba(15,23,42,.45);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;color-scheme:light}
+.tb{height:28px;background:#ececec;border-bottom:1px solid #d4d4d4;display:flex;align-items:center;position:relative}
+.tb span{width:12px;height:12px;border-radius:50%;margin-left:8px}.tb span:first-child{margin-left:12px}
+.tb p{position:absolute;inset:0;margin:0;text-align:center;line-height:28px;font-size:13px;font-weight:600;color:#3f3f46;pointer-events:none}
+.hd{padding:20px 28px;background:linear-gradient(135deg,#4F46E5 0%,#7C3AED 60%,#DB2777 100%);color:#fff}
+.hd h3{margin:0;font-size:26px;line-height:1.3}.hd p{margin:4px 0 0;color:#E0E7FF;font-size:14px}
+.bd{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;padding:20px;height:478px}
+.cd{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:22px;box-shadow:0 4px 14px rgba(15,23,42,.10)}
+.fm{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.fm h4{margin:0;font-size:22px}.fm .sub{margin:0 0 10px;font-size:13px;color:#64748B}
+.fm label{margin-top:6px;font-size:13px;font-weight:600}
+.in{width:100%;font:inherit;font-size:14px;padding:9px 12px;border-radius:8px;border:1px solid #E2E8F0;background:#F8FAFC;color:#0F172A}
+.in::placeholder{color:#94A3B8}.in:focus{outline:none;border-color:#4F46E5;background:#fff;box-shadow:inset 0 -2px 0 #4F46E5}
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.bt{font:inherit;font-weight:600;color:#fff;border:0;border-radius:8px;min-height:44px;cursor:pointer}
+.bt:disabled{background:#CBD5E1!important;cursor:default}
+.rt{display:flex;flex-direction:column;gap:16px;min-height:0}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sc{padding:14px 18px;border-left-width:5px}.sc div{font-size:13px;color:#64748B}.sc strong{display:block;font-size:30px;line-height:1.25}
+.ls{flex:1;min-height:0;display:flex;flex-direction:column}
+.ls h4{margin:0 0 10px;font-size:18px}.ls .in{margin-bottom:12px}
+.rows{flex:1;min-height:0;overflow-y:auto;position:relative}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:15px 16px;cursor:pointer}
+.row:hover{background:rgba(0,0,0,.05)}.row[aria-pressed=true]{background:rgba(0,120,215,.30)}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.nm{margin-left:12px;display:flex;flex-direction:column}.nm b{font-size:15px;font-weight:600}.nm span{font-size:12px;color:#64748B}
+.ag{background:#EEF2FF;color:#4F46E5;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:#64748B;font-size:15px}
+.sb{background:#fff;border-top:1px solid #E2E8F0;padding:8px 20px;font-size:13px}
+.cap{max-width:1000px;margin:12px auto 0;font-size:14px;color:var(--mut)}
+@media(max-width:760px){.bd{grid-template-columns:1fr;height:auto}.rows{max-height:320px}}
+</style>
+<section class="band out" id="output"><div class="wrap">
+<h2>The output: the window this code creates</h2>
+<p class="lede">The program opens a 1000 × 640 window with four sample students. This is a faithful rebuild in HTML, with the same colors, sizes and logic as the C#, so it behaves the way the real app does.</p>
+<div class="win" role="group" aria-label="Students Management System window">
+<div class="tb" aria-hidden="true"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span><p>Students Management System</p></div>
+<div class="hd"><h3>Students Management System</h3><p>Add, edit, search and manage your students</p></div>
+<div class="bd">
+<form class="cd fm" id="form" novalidate>
+<h4>Student Form</h4><p class="sub">Fill in the details, then add or update.</p>
+<label for="fName">Name</label><input class="in" id="fName" placeholder="Enter student name....">
+<label for="fId">ID</label><input class="in" id="fId" placeholder="Enter student ID....">
+<label for="fAge">Age</label><input class="in" id="fAge" placeholder="Enter student Age....">
+<div class="bg">
+<button type="button" class="bt" id="bAdd" style="background:#16A34A">Add Student</button>
+<button type="button" class="bt" id="bUpd" style="background:#4F46E5" disabled>Update</button>
+<button type="button" class="bt" id="bDel" style="background:#DC2626" disabled>Delete</button>
+<button type="button" class="bt" id="bClr" style="background:#64748B">Clear</button>
+</div>
+</form>
+<div class="rt">
+<div class="st">
+<div class="cd sc" style="border-color:#4F46E5"><div>Total Students</div><strong id="sTot" style="color:#4F46E5">4</strong></div>
+<div class="cd sc" style="border-color:#16A34A"><div>Average Age</div><strong id="sAvg" style="color:#16A34A">21.3</strong></div>
+</div>
+<div class="cd ls">
+<h4>Student List</h4>
+<label for="fSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search students</label>
+<input class="in" id="fSearch" placeholder="Search by name or ID...">
+<div class="rows" id="rows"></div>
+</div>
+</div>
+</div>
+<div class="sb" role="status" id="status" style="color:#64748B">Ready.</div>
+</div>
+<p class="cap">Try it: click a student to load them into the form, change the age, press Update. Leave a field empty or reuse an ID to see the validation messages in the status bar.</p>
+</div></section>
+
+<style>
+.an{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:20px}
+.pt{border:1.5px solid var(--rule);border-radius:12px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.pt h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+.pt h3 i{width:14px;height:14px;border-radius:50%;flex:none}
+.pt p{margin:0;color:var(--mut);font-size:15px}
+.pt code{font:13px JetBrains Mono,ui-monospace,monospace}
+.jump{align-self:flex-start;margin-top:4px;font:inherit;font-size:14px;font-weight:600;color:var(--blue);background:none;border:1.5px solid currentColor;border-radius:20px;padding:6px 14px;min-height:40px;cursor:pointer}
+</style>
+<section class="band" id="anatomy"><div class="wrap">
+<h2>Part by part: which lines draw what</h2>
+<p class="lede">Every visible piece of the window comes from one block in <code>MainWindow.cs</code>. "Show lines" jumps to that block in the full code and highlights it.</p>
+<div class="an" id="parts"></div>
+</div></section>
+
+<style>
+.steps{background:var(--soft)}
+.ml{list-style:none;margin:24px 0 0;padding:0;position:relative}
+.ml::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:8px;border-radius:4px;background:linear-gradient(var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75%)}
+.ml li{position:relative;padding:0 0 26px 58px}
+.ml li::before{content:attr(data-n);position:absolute;left:3px;top:0;width:32px;height:32px;border-radius:50%;background:var(--bg);border:4px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+.ml h3{margin:2px 0 4px;font-size:19px}.ml p{margin:0;color:var(--mut);max-width:72ch}
+.ml .cnt{font-size:13px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:2px 9px;margin-left:8px;white-space:nowrap;vertical-align:2px}
+</style>
+<section class="band steps" id="steps"><div class="wrap">
+<h2>The line from empty window to finished app</h2>
+<p class="lede">Built in this order, the file compiles and runs after every station, and each run shows one more part of the window.</p>
+<ol class="ml" id="ml"></ol>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:800;font-size:14px}
+td code{font:13px JetBrains Mono,ui-monospace,monospace}
+.msg{font-family:JetBrains Mono,ui-monospace,monospace;font-size:13px}
+</style>
+<section class="band" id="behaviour"><div class="wrap">
+<h2>Behaviour: what each action does</h2>
+<p class="lede">All logic lives in a few short methods. Validation runs before Add and Update, and every outcome is reported in the status bar: green for success, red for errors.</p>
+<table class="stack"><thead><tr><th>Action</th><th>Method</th><th>What happens</th><th>Status message</th></tr></thead><tbody id="beh"></tbody></table>
+</div></section>
+
+<style>
+.cw{background:var(--code);color:#E2E8F0;border-radius:14px;overflow:hidden;margin-top:18px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px 10px 20px;background:#1e293b;font-size:14px;color:#cbd5e1;flex-wrap:wrap}
+.cp{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#ffb400;color:#111418;cursor:pointer}
+.src{margin:0;padding:14px 0;max-height:760px;overflow:auto;font:13px/19px JetBrains Mono,ui-monospace,Menlo,Consolas,monospace;counter-reset:ln}
+.src span.l{display:block;padding:0 16px 0 0;white-space:pre}
+.src span.l::before{counter-increment:ln;content:counter(ln);display:inline-block;width:48px;padding-right:14px;text-align:right;color:#8a9ab0;user-select:none}
+.src span.hi{background:rgba(255,180,0,.22);box-shadow:inset 3px 0 0 #ffb400}
+.k{color:#C4B5FD}.s{color:#FDBA74}.c{color:#94A3B8}.t{color:#5EEAD4}.m{color:#FDE68A}.n{color:#86EFAC}
+</style>
+<section class="band" id="code"><div class="wrap">
+<h2>The full code: MainWindow.cs</h2>
+<p class="lede">551 lines, one file. Add it to an Avalonia app project in place of the template's <code>MainWindow.axaml</code> and <code>MainWindow.axaml.cs</code>.</p>
+<div class="cw">
+<div class="ch"><span id="cinfo">MainWindow.cs · 551 lines · C#</span><button type="button" class="cp" id="copy">Copy code</button></div>
+<pre class="src" id="src" tabindex="0" aria-label="MainWindow.cs source code"></pre>
+</div>
+</div></section>
+
+<script type="text/plain" id="raw">
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+
+namespace MyStudioApp;
+
+// Simple data model for one student
+public record Student(string Name, string Id, int Age);
+
+public class MainWindow : Window
+{
+    // ───────────── Color palette ─────────────
+    private static readonly IBrush BgBrush       = Hex("#F1F5F9"); // window background
+    private static readonly IBrush CardBrush     = Hex("#FFFFFF"); // cards
+    private static readonly IBrush BorderBrushC  = Hex("#E2E8F0"); // subtle borders
+    private static readonly IBrush TextDark      = Hex("#0F172A");
+    private static readonly IBrush TextMuted     = Hex("#64748B");
+    private static readonly IBrush PrimaryBrush  = Hex("#4F46E5"); // indigo
+    private static readonly IBrush SuccessBrush  = Hex("#16A34A"); // green
+    private static readonly IBrush DangerBrush   = Hex("#DC2626"); // red
+
+    private static readonly string[] AvatarColors =
+        { "#4F46E5", "#0EA5E9", "#16A34A", "#F59E0B", "#DB2777", "#7C3AED", "#0D9488" };
+
+    // ───────────── Controls ─────────────
+    private readonly TextBox txtName;
+    private readonly TextBox txtId;
+    private readonly TextBox txtAge;
+    private readonly TextBox txtSearch;
+    private readonly ListBox lstStudents;
+    private readonly TextBlock lblTotal;
+    private readonly TextBlock lblAvgAge;
+    private readonly TextBlock lblStatus;
+    private readonly TextBlock lblEmpty;
+    private readonly Button btnAdd;
+    private readonly Button btnUpdate;
+    private readonly Button btnDelete;
+    private readonly Button btnClear;
+
+    // ───────────── Data ─────────────
+    private readonly List<Student> allStudents = new();
+    private readonly ObservableCollection<Student> visibleStudents = new();
+
+    public MainWindow()
+    {
+        Title = "Students Management System";
+        Width = 1000;
+        Height = 640;
+        MinWidth = 800;
+        MinHeight = 520;
+        Background = BgBrush;
+        RequestedThemeVariant = ThemeVariant.Light;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        // ---------- Inputs ----------
+        txtName = MakeInput("Enter student name....");
+        txtId   = MakeInput("Enter student ID....");
+        txtAge  = MakeInput("Enter student Age....");
+
+        // ---------- Buttons ----------
+        btnAdd    = MakeButton("Add Student", "#16A34A", "#15803D");
+        btnUpdate = MakeButton("Update",      "#4F46E5", "#4338CA");
+        btnDelete = MakeButton("Delete",      "#DC2626", "#B91C1C");
+        btnClear  = MakeButton("Clear",       "#64748B", "#475569");
+
+        btnUpdate.IsEnabled = false;
+        btnDelete.IsEnabled = false;
+
+        btnAdd.Click    += (_, _) => AddStudent();
+        btnUpdate.Click += (_, _) => UpdateStudent();
+        btnDelete.Click += (_, _) => DeleteStudent();
+        btnClear.Click  += (_, _) => { ClearForm(); ShowStatus("Form cleared.", false); };
+
+        var buttonGrid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            RowDefinitions = new RowDefinitions("Auto,Auto"),
+            Margin = new Thickness(-4, 10, -4, 0)
+        };
+        Place(buttonGrid, btnAdd, 0, 0);
+        Place(buttonGrid, btnUpdate, 0, 1);
+        Place(buttonGrid, btnDelete, 1, 0);
+        Place(buttonGrid, btnClear, 1, 1);
+
+        // ---------- Form card (left) ----------
+        var form = new StackPanel { Spacing = 8 };
+        form.Children.Add(new TextBlock
+        {
+            Text = "Student Form",
+            FontSize = 22,
+            FontWeight = FontWeight.Bold,
+            Foreground = TextDark
+        });
+        form.Children.Add(new TextBlock
+        {
+            Text = "Fill in the details, then add or update.",
+            FontSize = 13,
+            Foreground = TextMuted,
+            Margin = new Thickness(0, 0, 0, 10)
+        });
+        form.Children.Add(MakeLabel("Name"));
+        form.Children.Add(txtName);
+        form.Children.Add(MakeLabel("ID"));
+        form.Children.Add(txtId);
+        form.Children.Add(MakeLabel("Age"));
+        form.Children.Add(txtAge);
+        form.Children.Add(buttonGrid);
+
+        var formCard = MakeCard(form);
+        formCard.Margin = new Thickness(0, 0, 20, 0);
+
+        // ---------- Stats cards ----------
+        var totalCard = MakeStatCard("Total Students", "0", PrimaryBrush, out lblTotal);
+        var avgCard   = MakeStatCard("Average Age", "—", SuccessBrush, out lblAvgAge);
+
+        var statsGrid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            Margin = new Thickness(0, 0, 0, 16)
+        };
+        totalCard.Margin = new Thickness(0, 0, 8, 0);
+        avgCard.Margin = new Thickness(8, 0, 0, 0);
+        Grid.SetColumn(totalCard, 0);
+        Grid.SetColumn(avgCard, 1);
+        statsGrid.Children.Add(totalCard);
+        statsGrid.Children.Add(avgCard);
+
+        // ---------- Search + list ----------
+        txtSearch = MakeInput("Search by name or ID...");
+        txtSearch.TextChanged += (_, _) => RefreshList();
+
+        lstStudents = new ListBox
+        {
+            ItemsSource = visibleStudents,
+            Background = Brushes.Transparent,
+            ItemTemplate = new FuncDataTemplate<Student>((s, _) => BuildStudentRow(s))
+        };
+        lstStudents.SelectionChanged += (_, _) => OnSelectionChanged();
+
+        lblEmpty = new TextBlock
+        {
+            Text = "No students found.",
+            Foreground = TextMuted,
+            FontSize = 15,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsVisible = false
+        };
+
+        var listArea = new Panel();
+        listArea.Children.Add(lstStudents);
+        listArea.Children.Add(lblEmpty);
+
+        var listHeader = new TextBlock
+        {
+            Text = "Student List",
+            FontSize = 18,
+            FontWeight = FontWeight.Bold,
+            Foreground = TextDark,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+
+        var listPanel = new DockPanel();
+        DockPanel.SetDock(listHeader, Dock.Top);
+        DockPanel.SetDock(txtSearch, Dock.Top);
+        txtSearch.Margin = new Thickness(0, 0, 0, 12);
+        listPanel.Children.Add(listHeader);
+        listPanel.Children.Add(txtSearch);
+        listPanel.Children.Add(listArea);
+
+        var listCard = MakeCard(listPanel);
+
+        var rightSide = new DockPanel();
+        DockPanel.SetDock(statsGrid, Dock.Top);
+        rightSide.Children.Add(statsGrid);
+        rightSide.Children.Add(listCard);
+
+        // ---------- Body ----------
+        var body = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("340,*"),
+            Margin = new Thickness(20)
+        };
+        Grid.SetColumn(formCard, 0);
+        Grid.SetColumn(rightSide, 1);
+        body.Children.Add(formCard);
+        body.Children.Add(rightSide);
+
+        // ---------- Header (gradient banner) ----------
+        var header = new Border
+        {
+            Padding = new Thickness(28, 20),
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.Parse("#4F46E5"), 0),
+                    new GradientStop(Color.Parse("#7C3AED"), 0.6),
+                    new GradientStop(Color.Parse("#DB2777"), 1)
+                }
+            },
+            Child = new StackPanel
+            {
+                Spacing = 4,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "Students Management System",
+                        FontSize = 26,
+                        FontWeight = FontWeight.Bold,
+                        Foreground = Brushes.White
+                    },
+                    new TextBlock
+                    {
+                        Text = "Add, edit, search and manage your students",
+                        FontSize = 14,
+                        Foreground = Hex("#E0E7FF")
+                    }
+                }
+            }
+        };
+
+        // ---------- Status bar ----------
+        lblStatus = new TextBlock
+        {
+            Text = "Ready.",
+            Foreground = TextMuted,
+            FontSize = 13,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var statusBar = new Border
+        {
+            Background = CardBrush,
+            BorderBrush = BorderBrushC,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Padding = new Thickness(20, 8),
+            Child = lblStatus
+        };
+
+        // ---------- Root layout ----------
+        var root = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
+        DockPanel.SetDock(statusBar, Dock.Bottom);
+        root.Children.Add(header);
+        root.Children.Add(statusBar);
+        root.Children.Add(body);
+
+        Content = root;
+
+        SeedSampleData();
+    }
+
+    // ═════════════ Actions ═════════════
+
+    private void AddStudent()
+    {
+        if (!TryReadForm(null, out var student)) return;
+
+        allStudents.Add(student);
+        RefreshList();
+        ClearForm();
+        ShowStatus($"Student \"{student.Name}\" added.", false);
+    }
+
+    private void UpdateStudent()
+    {
+        if (lstStudents.SelectedItem is not Student selected)
+        {
+            ShowStatus("Select a student to update.", true);
+            return;
+        }
+        if (!TryReadForm(selected.Id, out var updated)) return;
+
+        int index = allStudents.FindIndex(s => s.Id == selected.Id);
+        if (index >= 0) allStudents[index] = updated;
+
+        RefreshList();
+        ClearForm();
+        ShowStatus($"Student \"{updated.Name}\" updated.", false);
+    }
+
+    private void DeleteStudent()
+    {
+        if (lstStudents.SelectedItem is not Student selected)
+        {
+            ShowStatus("Select a student to delete.", true);
+            return;
+        }
+
+        allStudents.RemoveAll(s => s.Id == selected.Id);
+        RefreshList();
+        ClearForm();
+        ShowStatus($"Student \"{selected.Name}\" deleted.", false);
+    }
+
+    private void OnSelectionChanged()
+    {
+        bool hasSelection = lstStudents.SelectedItem is Student;
+        btnUpdate.IsEnabled = hasSelection;
+        btnDelete.IsEnabled = hasSelection;
+
+        if (lstStudents.SelectedItem is Student s)
+        {
+            txtName.Text = s.Name;
+            txtId.Text = s.Id;
+            txtAge.Text = s.Age.ToString();
+            ShowStatus($"Editing \"{s.Name}\".", false);
+        }
+    }
+
+    // Validates the form. excludeId = the ID being edited (so it doesn't count as a duplicate).
+    private bool TryReadForm(string? excludeId, out Student student)
+    {
+        student = null!;
+        string name = (txtName.Text ?? "").Trim();
+        string id = (txtId.Text ?? "").Trim();
+        string ageText = (txtAge.Text ?? "").Trim();
+
+        if (name.Length == 0) { ShowStatus("Name is required.", true); txtName.Focus(); return false; }
+        if (id.Length == 0)   { ShowStatus("ID is required.", true);   txtId.Focus();   return false; }
+
+        if (!int.TryParse(ageText, out int age) || age < 1 || age > 120)
+        {
+            ShowStatus("Age must be a whole number between 1 and 120.", true);
+            txtAge.Focus();
+            return false;
+        }
+
+        bool duplicate = allStudents.Any(s =>
+            string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(s.Id, excludeId, StringComparison.OrdinalIgnoreCase));
+        if (duplicate)
+        {
+            ShowStatus($"A student with ID \"{id}\" already exists.", true);
+            txtId.Focus();
+            return false;
+        }
+
+        student = new Student(name, id, age);
+        return true;
+    }
+
+    private void RefreshList()
+    {
+        string filter = (txtSearch?.Text ?? "").Trim();
+
+        visibleStudents.Clear();
+        foreach (var s in allStudents.Where(s =>
+                     filter.Length == 0 ||
+                     s.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                     s.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)))
+        {
+            visibleStudents.Add(s);
+        }
+
+        lblEmpty.IsVisible = visibleStudents.Count == 0;
+        lblTotal.Text = allStudents.Count.ToString();
+        lblAvgAge.Text = allStudents.Count == 0 ? "—" : allStudents.Average(s => s.Age).ToString("0.0");
+    }
+
+    private void ClearForm()
+    {
+        txtName.Text = "";
+        txtId.Text = "";
+        txtAge.Text = "";
+        lstStudents.SelectedItem = null;
+        txtName.Focus();
+    }
+
+    private void ShowStatus(string message, bool isError)
+    {
+        lblStatus.Text = message;
+        lblStatus.Foreground = isError ? DangerBrush : SuccessBrush;
+    }
+
+    private void SeedSampleData()
+    {
+        allStudents.Add(new Student("Amina Benali", "1001", 20));
+        allStudents.Add(new Student("John Smith", "1002", 22));
+        allStudents.Add(new Student("Maria Garcia", "1003", 19));
+        allStudents.Add(new Student("Youssef Alaoui", "1004", 24));
+        RefreshList();
+    }
+
+    // ═════════════ UI builders ═════════════
+
+    // One row in the student list: colored avatar, name, ID, and an age badge
+    private Control BuildStudentRow(Student? s)
+    {
+        if (s is null) return new TextBlock();
+
+        string initials = string.Concat(
+            s.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                  .Take(2)
+                  .Select(w => char.ToUpper(w[0])));
+
+        var avatarColor = Hex(AvatarColors[Math.Abs(s.Id.GetHashCode()) % AvatarColors.Length]);
+
+        var avatar = new Border
+        {
+            Width = 42,
+            Height = 42,
+            CornerRadius = new CornerRadius(21),
+            Background = avatarColor,
+            Child = new TextBlock
+            {
+                Text = initials,
+                Foreground = Brushes.White,
+                FontWeight = FontWeight.Bold,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+
+        var info = new StackPanel
+        {
+            Margin = new Thickness(12, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock { Text = s.Name, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = TextDark },
+                new TextBlock { Text = $"ID: {s.Id}", FontSize = 12, Foreground = TextMuted }
+            }
+        };
+
+        var ageBadge = new Border
+        {
+            Background = Hex("#EEF2FF"),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(10, 4),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock
+            {
+                Text = $"{s.Age} yrs",
+                FontSize = 12,
+                FontWeight = FontWeight.SemiBold,
+                Foreground = PrimaryBrush
+            }
+        };
+
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        Grid.SetColumn(avatar, 0);
+        Grid.SetColumn(info, 1);
+        Grid.SetColumn(ageBadge, 2);
+        row.Children.Add(avatar);
+        row.Children.Add(info);
+        row.Children.Add(ageBadge);
+
+        return new Border { Padding = new Thickness(4, 6), Child = row };
+    }
+
+    private static Border MakeCard(Control child) => new()
+    {
+        Background = CardBrush,
+        CornerRadius = new CornerRadius(14),
+        Padding = new Thickness(22),
+        BorderBrush = BorderBrushC,
+        BorderThickness = new Thickness(1),
+        BoxShadow = BoxShadows.Parse("0 4 14 0 #1A0F172A"),
+        Child = child
+    };
+
+    private static Border MakeStatCard(string title, string value, IBrush accent, out TextBlock valueBlock)
+    {
+        valueBlock = new TextBlock
+        {
+            Text = value,
+            FontSize = 30,
+            FontWeight = FontWeight.Bold,
+            Foreground = accent
+        };
+
+        var content = new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = title, FontSize = 13, Foreground = TextMuted },
+                valueBlock
+            }
+        };
+
+        var card = MakeCard(content);
+        card.Padding = new Thickness(18, 14);
+        card.BorderThickness = new Thickness(5, 1, 1, 1); // colored accent stripe on the left
+        card.BorderBrush = accent;
+        return card;
+    }
+
+    private static TextBox MakeInput(string placeholder) => new()
+    {
+        PlaceholderText = placeholder,
+        CornerRadius = new CornerRadius(8),
+        Padding = new Thickness(12, 9),
+        FontSize = 14,
+        Background = Hex("#F8FAFC"),
+        BorderBrush = BorderBrushC
+    };
+
+    private static TextBlock MakeLabel(string text) => new()
+    {
+        Text = text,
+        FontSize = 13,
+        FontWeight = FontWeight.SemiBold,
+        Foreground = TextDark,
+        Margin = new Thickness(0, 6, 0, 0)
+    };
+
+    private static Button MakeButton(string text, string color, string hoverColor)
+    {
+        var b = new Button
+        {
+            Content = text,
+            Background = Hex(color),
+            Foreground = Brushes.White,
+            FontWeight = FontWeight.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            Padding = new Thickness(0, 11),
+            CornerRadius = new CornerRadius(8),
+            Margin = new Thickness(4)
+        };
+
+        // Keep our colors when hovering/pressing/disabled (overrides the Fluent theme defaults)
+        b.Resources["ButtonBackgroundPointerOver"] = Hex(hoverColor);
+        b.Resources["ButtonForegroundPointerOver"] = Brushes.White;
+        b.Resources["ButtonBackgroundPressed"] = Hex(hoverColor);
+        b.Resources["ButtonForegroundPressed"] = Brushes.White;
+        b.Resources["ButtonBackgroundDisabled"] = Hex("#CBD5E1");
+        b.Resources["ButtonForegroundDisabled"] = Brushes.White;
+        return b;
+    }
+
+    private static void Place(Grid grid, Control control, int row, int col)
+    {
+        Grid.SetRow(control, row);
+        Grid.SetColumn(control, col);
+        grid.Children.Add(control);
+    }
+
+    private static IBrush Hex(string hex) => new SolidColorBrush(Color.Parse(hex));
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- full code with highlighting ---------- */
+const RAW = $('raw').textContent.replace(/^\n/, '').replace(/\s+$/, '');
+const KW = new Set('using namespace public private protected static readonly class record new var return if else is not out bool int string void true false null this foreach in char double'.split(' '));
+const TOK = /(\/\/.*$)|(\$?"(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+|.)/g;
+const hl = line => {
+  let out = '', m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))) {
+    const t = m[0], e = esc(t);
+    if (m[1]) out += '<span class="c">' + e + '</span>';
+    else if (m[2] || m[3]) out += '<span class="s">' + e + '</span>';
+    else if (m[4]) out += '<span class="n">' + e + '</span>';
+    else if (m[5]) {
+      if (KW.has(t)) out += '<span class="k">' + e + '</span>';
+      else if (/^[A-Z]/.test(t)) out += '<span class="' + (/^\s*\(/.test(line.slice(TOK.lastIndex)) ? 'm' : 't') + '">' + e + '</span>';
+      else out += e;
+    } else out += e;
+  }
+  return out;
+};
+const LINES = RAW.split('\n');
+$('src').innerHTML = LINES.map((l, i) => '<span class="l" id="L' + (i + 1) + '">' + (hl(l) || ' ') + '</span>').join('');
+$('cinfo').textContent = 'MainWindow.cs · ' + LINES.length + ' lines · C#';
+
+const showLines = (a, b) => {
+  document.querySelectorAll('.src .hi').forEach(x => x.classList.remove('hi'));
+  for (let i = a; i <= b; i++) $('L' + i)?.classList.add('hi');
+  const pre = $('src'), first = $('L' + a);
+  $('code').scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (first) pre.scrollTop = Math.max(0, first.offsetTop - pre.offsetTop - 60);
+};
+
+$('copy').addEventListener('click', async () => {
+  const b = $('copy');
+  try { await navigator.clipboard.writeText(RAW); b.textContent = 'Copied'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('src')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected: press Ctrl/⌘ C'; }
+  setTimeout(() => { b.textContent = 'Copy code'; }, 2200);
+});
+
+/* ---------- anatomy ---------- */
+const PARTS = [
+  ['#e6261f', 'Window settings', 'Title, 1000 × 640 size, minimum size, light theme, gray background, centered on screen.', 'Window', 51, 60],
+  ['#e6261f', 'Color palette', 'Brushes shared by every control, created once through the Hex() helper.', 'static readonly IBrush', 19, 30],
+  ['#0a5cff', 'Gradient header', 'A Border with a three-stop LinearGradientBrush holding the title and subtitle.', 'Border, LinearGradientBrush', 196, 231],
+  ['#0a5cff', 'Status bar', 'White Border docked to the bottom; lblStatus is kept as a field so messages can change it.', 'Border, TextBlock', 233, 248],
+  ['#0a5cff', 'Root layout', 'A DockPanel: header on top, status bar at the bottom, body fills the middle.', 'DockPanel', 250, 258],
+  ['#ffb400', 'Form card', 'Title, hint and three labelled TextBoxes stacked in a StackPanel inside a card.', 'StackPanel, TextBox', 92, 117],
+  ['#ffb400', 'Action buttons', 'Four colored buttons in a 2 × 2 Grid; Update and Delete start disabled.', 'Button, Grid', 67, 90],
+  ['#ffb400', 'Stat cards', 'Total and average age, each a card with a 5-px colored left border.', 'MakeStatCard()', 119, 133],
+  ['#00a05a', 'Search and list', 'Search box over a ListBox bound to an ObservableCollection, plus the "No students found." label.', 'ListBox, Panel', 135, 183],
+  ['#00a05a', 'Student row', 'Avatar with initials, name and ID, and an age badge, built for each Student by a FuncDataTemplate.', 'BuildStudentRow()', 397, 460],
+  ['#00a05a', 'Actions and validation', 'Add, Update, Delete, selection handling and TryReadForm validation.', 'event handlers', 263, 351],
+  ['#00a05a', 'Filtering and stats', 'RefreshList rebuilds the visible list from the search text and recalculates the totals.', 'RefreshList()', 353, 369],
+];
+$('parts').innerHTML = PARTS.map((p, i) =>
+  '<article class="pt"><h3><i style="background:' + p[0] + '" aria-hidden="true"></i>' + esc(p[1]) + '</h3><p>' + esc(p[2]) + '</p><p><code>' + esc(p[3]) + '</code> · lines ' + p[4] + '–' + p[5] + '</p><button type="button" class="jump" data-i="' + i + '">Show lines ' + p[4] + '–' + p[5] + '</button></article>').join('');
+$('parts').addEventListener('click', e => { const b = e.target.closest('.jump'); if (b) { const p = PARTS[+b.dataset.i]; showLines(p[4], p[5]); } });
+
+/* ---------- build steps ---------- */
+const STEPS = [
+  ['Create the empty window', 'Student record, color palette and the window settings. Runs as an empty gray window.', 37],
+  ['Add the root DockPanel and gradient header', 'The banner docks to the top of a DockPanel, which becomes the window content.', 41],
+  ['Dock a status bar to the bottom', 'A white bar showing "Ready."; lblStatus becomes a field for later messages.', 20],
+  ['Build the body grid and the form card', 'MakeCard, MakeInput and MakeLabel helpers, and a 340-px form column.', 68],
+  ['Add the four action buttons', 'MakeButton keeps each button\'s colors on hover and when disabled; Place() fills a 2 × 2 grid.', 51],
+  ['Add the two stat cards', 'MakeStatCard hands back its number label through an out parameter.', 44],
+  ['Add the searchable student list', 'ListBox, row template, RefreshList and the four sample students.', 126],
+  ['Wire up the events and the logic', 'Click, search and selection events, validation, and add, update, delete.', 94],
+];
+$('ml').innerHTML = STEPS.map((s, i) => '<li data-n="' + (i + 1) + '"><h3>' + esc(s[0]) + '<span class="cnt">+' + s[2] + ' lines</span></h3><p>' + esc(s[1]) + '</p></li>').join('');
+
+/* ---------- behaviour ---------- */
+const BEH = [
+  ['Add Student', 'AddStudent()', 'Validates the form, adds the student, refreshes the list and clears the form.', 'Student "Name" added.'],
+  ['Click a student', 'OnSelectionChanged()', 'Copies the student into the form and enables Update and Delete.', 'Editing "Name".'],
+  ['Update', 'UpdateStudent()', 'Validates (the student\'s own ID is not a duplicate), replaces it in the list.', 'Student "Name" updated.'],
+  ['Delete', 'DeleteStudent()', 'Removes the selected student by ID.', 'Student "Name" deleted.'],
+  ['Clear', 'ClearForm()', 'Empties the three fields and removes the selection.', 'Form cleared.'],
+  ['Type in search', 'RefreshList()', 'Shows students whose name or ID contains the text, ignoring case.', '(no message)'],
+  ['Empty name or ID', 'TryReadForm()', 'Stops and moves focus to the empty field.', 'Name is required. / ID is required.'],
+  ['Bad age', 'TryReadForm()', 'Age must parse as a whole number from 1 to 120.', 'Age must be a whole number between 1 and 120.'],
+  ['Duplicate ID', 'TryReadForm()', 'IDs are compared ignoring case.', 'A student with ID "…" already exists.'],
+];
+$('beh').innerHTML = BEH.map(r => '<tr><td><strong>' + esc(r[0]) + '</strong></td><td><code>' + esc(r[1]) + '</code></td><td>' + esc(r[2]) + '</td><td class="msg">' + esc(r[3]) + '</td></tr>').join('');
+
+/* ---------- the live app (same logic as MainWindow.cs) ---------- */
+const PAL = ['#4F46E5', '#0EA5E9', '#16A34A', '#F59E0B', '#DB2777', '#7C3AED', '#0D9488'];
+const colorFor = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return PAL[Math.abs(h) % PAL.length]; };
+let all = [['Amina Benali', '1001', 20], ['John Smith', '1002', 22], ['Maria Garcia', '1003', 19], ['Youssef Alaoui', '1004', 24]].map(([name, id, age]) => ({name, id, age}));
+let sel = null;
+const say = (msg, err) => { const s = $('status'); s.textContent = msg; s.style.color = err ? '#DC2626' : '#16A34A'; };
+const setSel = id => { sel = id; $('bUpd').disabled = $('bDel').disabled = sel === null; render(); };
+const render = () => {
+  const f = $('fSearch').value.trim().toLowerCase();
+  const vis = all.filter(s => !f || s.name.toLowerCase().includes(f) || s.id.toLowerCase().includes(f));
+  $('rows').innerHTML = vis.length ? vis.map(s => {
+    const ini = s.name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+    return '<button type="button" class="row" data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === sel) + '"><span class="av" style="background:' + colorFor(s.id) + '" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(s.name) + '</b><span>ID: ' + esc(s.id) + '</span></span><span class="ag">' + s.age + ' yrs</span></button>';
+  }).join('') : '<div class="empty">No students found.</div>';
+  $('sTot').textContent = all.length;
+  $('sAvg').textContent = all.length ? (all.reduce((a, s) => a + s.age, 0) / all.length).toFixed(1) : '—';
+};
+const clearForm = () => { $('fName').value = $('fId').value = $('fAge').value = ''; setSel(null); $('fName').focus({preventScroll: true}); };
+const readForm = exclude => {
+  const name = $('fName').value.trim(), id = $('fId').value.trim(), at = $('fAge').value.trim();
+  if (!name) { say('Name is required.', true); $('fName').focus(); return null; }
+  if (!id) { say('ID is required.', true); $('fId').focus(); return null; }
+  const age = Number(at);
+  if (!/^[+-]?\d+$/.test(at) || age < 1 || age > 120) { say('Age must be a whole number between 1 and 120.', true); $('fAge').focus(); return null; }
+  if (all.some(s => s.id.toLowerCase() === id.toLowerCase() && !(exclude && s.id.toLowerCase() === exclude.toLowerCase()))) { say('A student with ID "' + id + '" already exists.', true); $('fId').focus(); return null; }
+  return {name, id, age};
+};
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('.row'); if (!b) return;
+  const s = all.find(x => x.id === b.dataset.id); if (!s) return;
+  $('fName').value = s.name; $('fId').value = s.id; $('fAge').value = s.age;
+  setSel(s.id); say('Editing "' + s.name + '".', false);
+});
+$('bAdd').addEventListener('click', () => { const s = readForm(null); if (!s) return; all.push(s); clearForm(); say('Student "' + s.name + '" added.', false); });
+$('bUpd').addEventListener('click', () => {
+  if (sel === null) { say('Select a student to update.', true); return; }
+  const u = readForm(sel); if (!u) return;
+  all = all.map(x => x.id === sel ? u : x); clearForm(); say('Student "' + u.name + '" updated.', false);
+});
+$('bDel').addEventListener('click', () => {
+  if (sel === null) { say('Select a student to delete.', true); return; }
+  const g = all.find(x => x.id === sel); all = all.filter(x => x.id !== sel); clearForm(); say('Student "' + (g ? g.name : '') + '" deleted.', false);
+});
+$('bClr').addEventListener('click', () => { clearForm(); say('Form cleared.', false); });
+$('fSearch').addEventListener('input', render);
+$('form').addEventListener('submit', e => e.preventDefault());
+render();
+}
+</script>
+</body>
+</html>
