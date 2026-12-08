@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC286 · Lab 4 — Binary Trees & Hash Tables</title>
+<style>
+:root{
+  --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --line:#2c3857; --text:#e8ecf6; --muted:#9aa6c4;
+  --accent:#5eead4; --accent2:#a78bfa; --good:#4ade80; --bad:#f87171; --warn:#fbbf24;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header.top{position:sticky;top:0;z-index:20;background:rgba(15,20,32,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.topin{max-width:980px;margin:0 auto;padding:12px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.topin h1{font-size:20px;margin:0;flex:1 1 auto}
+.topin h1 span{color:var(--accent)}
+.prog{flex:0 0 220px;font-size:14px;color:var(--muted)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+main{max-width:980px;margin:0 auto;padding:22px 18px 120px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 18px}
+.intro ul{margin:8px 0 0;padding-left:22px}
+.intro li{margin:3px 0}
+.namebox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.namebox label{font-weight:600}
+input[type=text],input[type=password],select{
+  background:#0c111c;color:var(--text);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+input:disabled,select:disabled{opacity:.85;color:var(--text)}
+#lastName{width:260px}
+.err{color:var(--bad);font-size:15px}
+h2.part{margin:34px 0 14px;font-size:24px;display:flex;align-items:center;gap:10px}
+h2.part small{font-size:15px;color:var(--muted);font-weight:400}
+.q{position:relative}
+.qhead{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.qnum{background:var(--panel2);color:var(--accent);font-weight:700;border-radius:8px;padding:2px 10px;font-size:16px;white-space:nowrap}
+.qpts{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
+.qtype{color:var(--accent2);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.prompt{margin:0 0 12px}
+.prompt code,.exp code{background:#0c111c;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.92em}
+pre{background:#0c111c;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:16px;line-height:1.5;margin:0 0 12px}
+pre .hole{background:var(--accent2);color:#12101f;border-radius:5px;padding:0 8px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#131a29}
+.opt:hover{border-color:#44558a}
+.opt input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.opt.sel{border-color:var(--accent);background:#12242b}
+.opt.right{border-color:var(--good)}
+.opt.wrong{border-color:var(--bad)}
+.rows{display:grid;gap:10px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row .lab{flex:1 1 300px}
+.row input[type=text]{width:240px}
+.row input.short{width:110px}
+.row select{min-width:250px}
+.mark{font-weight:700;font-size:15px}
+.mark.ok{color:var(--good)} .mark.no{color:var(--bad)}
+/* tree figure */
+.fig{background:#0c111c;border:1px solid var(--line);border-radius:10px;padding:8px;margin:0 0 12px;overflow:auto}
+.fig svg{display:block;margin:0 auto;max-width:100%}
+/* tree builder */
+.scrollx{overflow-x:auto;margin-bottom:10px}
+.tb{position:relative;min-width:640px;height:270px;background:#0c111c;border:1px solid var(--line);border-radius:10px}
+.tb svg{position:absolute;inset:0;width:100%;height:100%}
+.tb input{position:absolute;width:58px;margin-left:-29px;text-align:center;padding:6px 2px;border-radius:99px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tb input.ok,.ht input.ok{border-color:var(--good)} .tb input.no,.ht input.no{border-color:var(--bad)}
+.tb .lvl{position:absolute;left:8px;font-size:12px;color:var(--muted)}
+/* hash table */
+.ht{display:flex;gap:6px;min-width:640px}
+.ht .cell{flex:1;text-align:center}
+.ht .idx{font-size:14px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+.ht input{width:100%;text-align:center;padding:10px 2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.chips .arr{color:var(--muted)}
+.hint{color:var(--muted);font-size:15px;margin:6px 0 0}
+/* feedback */
+.fb{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.graded .fb{display:block}
+.fb .score{font-weight:700}
+.fb .score.full{color:var(--good)} .fb .score.part{color:var(--warn)} .fb .score.zero{color:var(--bad)}
+.exp{margin:6px 0 0;color:#cdd5ea}
+.exp b{color:var(--accent)}
+/* submit / grade */
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:var(--accent);color:#06211d}
+button.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#gradePanel,#resultPanel{display:none}
+.banner{font-size:22px;font-weight:700}
+.big{font-size:54px;font-weight:800;color:var(--accent);line-height:1.1}
+.status{display:inline-block;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;background:var(--panel2);color:var(--warn)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:460px}
+.printhead{display:none}
+@media (max-width:640px){body{font-size:17px}.prog{flex-basis:100%}}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel2:#f1f3f8;--line:#b9c0d0;--text:#111;--muted:#555;--accent:#0b6e62;--accent2:#5b3fc4;--good:#157a36;--bad:#b42318;--warn:#8a5a00}
+  body{font-size:10pt;line-height:1.35;background:#fff}
+  .opt{padding:4px 8px}.opts{gap:4px}.rows{gap:5px}input[type=text],select{padding:4px 8px}h2.part{margin:12px 0 8px;font-size:15pt}.tb{height:250px}pre{font-size:9.5pt;padding:8px}.fig svg{width:420px}.fb{margin-top:8px;padding-top:6px}.prompt{margin-bottom:6px}
+  header.top,.actions,#gradePanel,.modal,.intro .rules,#submitCard{display:none!important}
+  main{padding:0;max-width:none}
+  .card{break-inside:avoid;border-color:#b9c0d0;margin-bottom:10px;padding:12px 14px}
+  .printhead{display:block;border-bottom:2px solid #111;margin-bottom:12px;padding-bottom:8px}
+  .printhead h1{margin:0 0 4px;font-size:18pt}
+  input,select,pre,.fig,.tb,.opt,.prompt code,.exp code{background:#fff!important;color:#111!important}
+  .opt.sel{background:#e6f4f1!important}
+  .exp{color:#222}
+  .big{font-size:30pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <h1><span>MAC286</span> · Lab 4 — Binary Trees &amp; Hash Tables</h1>
+  <div class="prog"><span id="progTxt">0 answered</span><div class="bar"><i id="progBar"></i></div></div>
+</div></header>
+
+<main>
+  <div class="printhead">
+    <h1>MAC286 · Lab 4 — Binary Trees &amp; Hash Tables</h1>
+    <div>Last name: <b id="phName"></b> &nbsp;|&nbsp; Submitted: <span id="phTime">not submitted</span> &nbsp;|&nbsp; Score: <b id="phScore">not graded yet</b></div>
+  </div>
+
+  <section class="card intro">
+    <div class="rules">
+      <b>How this lab works</b>
+      <ul>
+        <li>26 questions, 100 points. Part A is Binary Trees, Part B is Hash Tables.</li>
+        <li>Use scratch paper: draw the trees and tables before you type.</li>
+        <li>When you finish, press <b>Submit</b>. Your answers lock.</li>
+        <li>Your grade appears only after your instructor enters the grading passcode.</li>
+        <li>Then press <b>Save as PDF</b> and hand in the PDF.</li>
+      </ul>
+    </div>
+    <div class="namebox">
+      <label for="lastName">Last name</label>
+      <input type="text" id="lastName" autocomplete="off" maxlength="40" placeholder="Last name only">
+      <span class="status" id="statusPill">In progress</span>
+      <span class="err" id="nameErr"></span>
+    </div>
+  </section>
+
+  <div id="quiz"></div>
+
+  <section class="card" id="submitCard">
+    <div class="actions">
+      <button id="submitBtn">Submit Lab 4</button>
+      <span class="err" id="submitErr"></span>
+    </div>
+  </section>
+
+  <section class="card" id="gradePanel">
+    <div class="banner">Submitted. Answers are locked.</div>
+    <p>Raise your hand. Your instructor will enter the grading passcode.</p>
+    <div class="actions">
+      <input type="password" id="pass" autocomplete="off" placeholder="Instructor passcode">
+      <button id="gradeBtn">Show grade</button>
+      <button class="alt" id="pdfBtn1">Save as PDF</button>
+      <span class="err" id="passErr"></span>
+    </div>
+  </section>
+
+  <section class="card" id="resultPanel">
+    <div class="banner">Grade for <span id="resName"></span></div>
+    <div class="big" id="resScore"></div>
+    <p id="resBreak"></p>
+    <div class="actions">
+      <button id="pdfBtn2">Save as PDF</button>
+      <span class="hint">In the print window, choose "Save as PDF" as the destination.</span>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="box">
+  <div class="banner">Submit Lab 4?</div>
+  <p id="modalTxt"></p>
+  <div class="actions"><button id="modalYes">Yes, submit</button><button class="alt" id="modalNo">Keep working</button></div>
+</div></div>
+
+<script>
+"use strict";
+/* Answer key + explanations, locked with the instructor passcode. */
+const LOCKED = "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";
+
+/* ---------- question bank (no answers here) ---------- */
+const TREE_T = {nodes:[[45,300,30],[25,150,95],[70,450,95],[10,75,160],[30,225,160],[60,375,160],[85,525,160],[35,262,225],[55,338,225]],
+  edges:[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[4,7],[5,8]]};
+const STRUCTS=[["bst","Binary search tree"],["hash","Hash table"],["sorted","Sorted array"],["unsorted","Unsorted array"]];
+const CASES=[["leaf","Case 1: leaf, just remove it"],["one","Case 2: one child, the child moves up"],["two","Case 3: two children, use the successor"]];
+const VOCAB=[["root","The top node; it has no parent"],["leaf","A node with no children"],["edge","A link from a node to its child"],["height","The largest level in the tree"],["subtree","A node plus everything below it"],["key","The value we search by"]];
+
+const Q=[
+{id:"q1",part:"A",pts:3,type:"mc",prompt:"A <b>balanced</b> BST holds 1,000,000 keys. About how many steps does one search take?",
+ opts:[["a","About 20"],["b","About 1,000"],["c","About 500,000"],["d","About 1,000,000"]]},
+{id:"q2",part:"A",pts:5,type:"match",prompt:"Match each tree word to its meaning.",
+ rows:["Root","Leaf","Edge","Height","Subtree"],choices:VOCAB},
+{id:"q3",part:"A",pts:7,type:"tree",prompt:"<b>Build the BST.</b> Start with an empty tree and insert these keys, in this order. Type each key into the circle where it lands. Leave unused circles empty.",
+ keys:[50,30,70,20,40,60,80,65]},
+{id:"q4",part:"A",pts:4,type:"fields",fig:"T",prompt:"Use <b>Tree T</b> above. Write its <b>in-order</b> traversal (Left, Node, Right).",
+ fields:[{lab:"In-order",ph:"numbers separated by spaces",kind:"seq"}]},
+{id:"q5",part:"A",pts:4,type:"fields",prompt:"Tree T again. Write its <b>pre-order</b> traversal (Node, Left, Right).",
+ fields:[{lab:"Pre-order",ph:"numbers separated by spaces",kind:"seq"}]},
+{id:"q6",part:"A",pts:4,type:"fields",prompt:"Tree T again. Write its <b>post-order</b> traversal (Left, Right, Node).",
+ fields:[{lab:"Post-order",ph:"numbers separated by spaces",kind:"seq"}]},
+{id:"q7",part:"A",pts:2,type:"fields",prompt:"In Tree T, <code>find(55)</code> starts at the root. How many nodes does it visit, counting the root and 55 itself?",
+ fields:[{lab:"Nodes visited",ph:"a number",kind:"num",short:1}]},
+{id:"q8",part:"A",pts:3,type:"fields",prompt:"You insert <code>10, 20, 30, 40, 50</code> into an empty BST in that order. What is the <b>height</b> of the tree? (The root is level 0.)",
+ fields:[{lab:"Height",ph:"a number",kind:"num",short:1}]},
+{id:"q9",part:"A",pts:3,type:"mc",prompt:"How do you find the <b>minimum</b> key in a BST?",
+ opts:[["a","Start at the root and keep going left until there is no left child"],["b","Start at the root and keep going right until there is no right child"],["c","Visit every node and compare all the keys"],["d","It is always the root"]]},
+{id:"q10",part:"A",pts:4,type:"mixed",prompt:"Deleting from <b>Tree T</b>. Treat each delete separately, always starting from the original tree.",
+ rows:[{lab:"<code>delete(10)</code> is which case?",kind:"sel",choices:CASES},{lab:"<code>delete(60)</code> is which case?",kind:"sel",choices:CASES},{lab:"<code>delete(25)</code> is which case?",kind:"sel",choices:CASES},{lab:"<code>delete(45)</code> removes the root. Which key takes its place?",kind:"num",ph:"a key",short:1}]},
+{id:"q11",part:"A",pts:3,type:"fields",prompt:"A tree is stored in an <b>array</b>, level by level, root at index 0. A node sits at index <code>5</code>. Give the index of its:",
+ fields:[{lab:"Left child",ph:"index",kind:"num",short:1},{lab:"Right child",ph:"index",kind:"num",short:1},{lab:"Parent",ph:"index",kind:"num",short:1}]},
+{id:"q12",part:"A",pts:4,type:"multi",prompt:"Select <b>every</b> true statement.",
+ opts:[["a","Every BST is a binary tree"],["b","Every binary tree is a BST"],["c","A newly inserted key always becomes a leaf"],["d","An in-order traversal of a BST prints the keys in sorted order"],["e","Traversing all n nodes takes O(log n) time"]]},
+{id:"q13",part:"A",pts:4,type:"fields",prompt:"Complete the <code>find</code> method. Type the missing word for each hole.",
+ code:'Node find(int key) {\n    Node current = root;\n    while (current != null && current.key != key) {\n        if (key < current.key)\n            current = current.<span class="hole">1</span>;\n        else\n            current = current.<span class="hole">2</span>;\n    }\n    return current;      // null means "not found"\n}',
+ fields:[{lab:"Hole 1",ph:"one word",kind:"word",short:1},{lab:"Hole 2",ph:"one word",kind:"word",short:1}]},
+
+{id:"q14",part:"B",pts:3,type:"mc",prompt:"What is the big idea behind a hash table?",
+ opts:[["a","It calculates where a key belongs and goes straight to that cell"],["b","It keeps the keys sorted so it can cut the search in half"],["c","It checks the cells one by one, starting from index 0"],["d","It stores every key in a tree, smaller keys on the left"]]},
+{id:"q15",part:"B",pts:3,type:"fields",prompt:"Warm-up with the hash function <code>index = key % size</code>. Compute each index.",
+ fields:[{lab:"<code>37 % 10</code>",ph:"index",kind:"num",short:1},{lab:"<code>52 % 11</code>",ph:"index",kind:"num",short:1},{lab:"<code>90 % 11</code>",ph:"index",kind:"num",short:1}]},
+{id:"q16",part:"B",pts:3,type:"mc",prompt:"Why do we like a <b>prime</b> table size such as 11, instead of 10?",
+ opts:[["a","Keys with a pattern (like all ending in 0) spread out instead of piling into one cell"],["b","Prime numbers make the <code>%</code> operator run faster"],["c","A prime size means collisions can never happen"],["d","Java arrays must have a prime length"]]},
+{id:"q17",part:"B",pts:9,type:"table",prompt:"<b>Linear probing.</b> The table has 11 cells and uses <code>key % 11</code>. Insert these keys, in this order. Type each key into the cell where it ends up. Leave unused cells empty.",
+ keys:[18,29,5,40,21,16,10],size:11},
+{id:"q18",part:"B",pts:4,type:"fields",prompt:"Use your finished table from Question 17. Count the cells <code>find</code> looks at. For a miss, include the empty cell that stops the search.",
+ fields:[{lab:"Cells checked by <code>find(40)</code>",ph:"a number",kind:"num",short:1},{lab:"Cells checked by <code>find(51)</code>",ph:"a number",kind:"num",short:1}]},
+{id:"q19",part:"B",pts:3,type:"mc",prompt:"With open addressing, why does <code>delete</code> leave a <b>DELETED</b> marker instead of simply emptying the cell?",
+ opts:[["a","An empty cell would stop <code>find</code> too early, hiding keys that were probed past it"],["b","The marker makes the load factor smaller"],["c","Java does not allow an array cell to be emptied"],["d","The marker keeps the keys in sorted order"]]},
+{id:"q20",part:"B",pts:4,type:"fields",prompt:"<b>Quadratic probing</b> (+1, +4, +9, +16 from the home cell). Table size 11. A key's home cell is <code>3</code>. List the first five cells it tries, starting with the home cell.",
+ fields:[{lab:"Cells tried",ph:"five numbers",kind:"seq"}]},
+{id:"q21",part:"B",pts:4,type:"fields",prompt:"<b>Double hashing.</b> Table size 11, home cell <code>key % 11</code>, second hash <code>step = 5 - (key % 5)</code>. The key is <code>37</code>.",
+ fields:[{lab:"Step for 37",ph:"a number",kind:"num",short:1},{lab:"First four cells tried",ph:"four numbers",kind:"seq"}],w:[1,3]},
+{id:"q22",part:"B",pts:4,type:"fields",prompt:"<b>Separate chaining.</b> The table has 7 cells and uses <code>key % 7</code>. Each new key goes at the <b>front</b> of its list. Insert <code>14, 9, 21, 16, 7, 30</code> in that order. Write each list from front to back.",
+ fields:[{lab:"List in cell 0",ph:"front first",kind:"seq"},{lab:"List in cell 2",ph:"front first",kind:"seq"}]},
+{id:"q23",part:"B",pts:4,type:"fields",prompt:"A table has <b>16 cells</b> and holds <b>8 keys</b>. A second table has 11 cells and grows with the shortcut <code>size * 2 + 1</code>.",
+ fields:[{lab:"Load factor of the first table",ph:"a decimal",kind:"num",short:1},{lab:"New size of the second table",ph:"a number",kind:"num",short:1}]},
+{id:"q24",part:"B",pts:3,type:"mc",prompt:"During <b>rehashing</b>, why must every key be inserted again instead of copied to the same index?",
+ opts:[["a","The table size changed, so <code>key % size</code> gives a different index"],["b","Copying an array is not allowed in Java"],["c","The keys must be sorted before they go into the new table"],["d","The old indexes are kept; only DELETED markers move"]]},
+{id:"q25",part:"B",pts:3,type:"match",prompt:"Pick the best structure for each job.",
+ rows:["Fast insert, and print all keys in sorted order at any time","Fastest average find by key; order does not matter","The data never changes; find with binary search and no extra links"],choices:STRUCTS},
+{id:"q26",part:"B",pts:3,type:"mc",prompt:"A hash file lives on <b>disk</b> (external storage). What are we trying to keep as small as possible?",
+ opts:[["a","The number of disk accesses (blocks read)"],["b","The number of key comparisons in memory"],["c","The number of lines of Java code"],["d","The number of prime numbers used"]]}
+];
+
+/* ---------- state ---------- */
+const SKEY="mac286_lab4_v1";
+let S={name:"",ans:{},order:{},submitted:null,graded:null};
+try{const r=sessionStorage.getItem(SKEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
+const $=id=>document.getElementById(id);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+
+function shuffled(q){
+  if(!S.order[q.id]){const a=q.opts.map(o=>o[0]); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} S.order[q.id]=a;}
+  return S.order[q.id].map(k=>q.opts.find(o=>o[0]===k));
+}
+function shuffledChoices(q){
+  const id=q.id+"_c";
+  if(!S.order[id]){const a=q.choices.map(o=>o[0]); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} S.order[id]=a;}
+  return S.order[id].map(k=>q.choices.find(o=>o[0]===k));
+}
+
+/* ---------- rendering ---------- */
+function treeSVG(t){
+  let s='<svg viewBox="0 0 600 260" width="600" role="img" aria-label="Tree T"><text x="14" y="26" fill="#9aa6c4" font-size="18" font-weight="700">Tree T</text>';
+  t.edges.forEach(([a,b])=>{const A=t.nodes[a],B=t.nodes[b]; s+=`<line x1="${A[1]}" y1="${A[2]}" x2="${B[1]}" y2="${B[2]}" stroke="#44558a" stroke-width="2.5"/>`;});
+  t.nodes.forEach(n=>{s+=`<circle cx="${n[1]}" cy="${n[2]}" r="22" fill="#1e2740" stroke="#5eead4" stroke-width="2.5"/><text x="${n[1]}" y="${n[2]+6}" text-anchor="middle" fill="#e8ecf6" font-size="18" font-family="ui-monospace,Menlo,Consolas,monospace">${n[0]}</text>`;});
+  return s+'</svg>';
+}
+function chips(keys){return '<div class="chips"><span class="hint" style="margin:0">Insert order:</span>'+keys.map(k=>`<span class="chip">${k}</span>`).join('<span class="arr">→</span>')+'</div>';}
+
+function getA(q){ if(S.ans[q.id]===undefined){ S.ans[q.id]= q.type==="mc"?"" : q.type==="multi"?[] : q.type==="tree"?Array(15).fill("") : q.type==="table"?Array(q.size).fill("") : Array((q.rows||q.fields).length).fill(""); } return S.ans[q.id]; }
+function setA(q,i,v){ if(i===null) S.ans[q.id]=v; else getA(q)[i]=v; save(); progress(); }
+
+function render(){
+  const root=$("quiz"); root.innerHTML=""; let n=0, part="";
+  Q.forEach(q=>{
+    if(q.part!==part){part=q.part; root.appendChild(el("h2","part",part==="A"?'🌳 Part A — Binary Trees <small>50 points</small>':'🗄️ Part B — Hash Tables <small>50 points</small>'));}
+    n++; q.n=n;
+    if(q.fig==="T") root.appendChild(el("div","fig",treeSVG(TREE_T)));
+    const c=el("section","card q"); c.id=q.id;
+    const types={mc:"Multiple choice",multi:"Select all that apply",match:"Matching",fields:"Short answer",mixed:"Short answer",tree:"Interactive",table:"Interactive"};
+    c.appendChild(el("div","qhead",`<span class="qnum">Q${n}</span><span class="qtype">${q.code?"Code":types[q.type]}</span><span class="qpts">${q.pts} pts</span>`));
+    c.appendChild(el("p","prompt",q.prompt));
+    if(q.code) c.appendChild(el("pre",null,q.code));
+    const a=getA(q);
+    if(q.type==="mc"||q.type==="multi"){
+      const box=el("div","opts");
+      shuffled(q).forEach(o=>{
+        const l=el("label","opt"); l.dataset.k=o[0];
+        const i=el("input"); i.type=q.type==="mc"?"radio":"checkbox"; i.name=q.id; i.value=o[0];
+        i.checked=q.type==="mc"?a===o[0]:a.includes(o[0]);
+        i.addEventListener("change",()=>{
+          if(q.type==="mc") setA(q,null,o[0]); else {const cur=new Set(getA(q)); i.checked?cur.add(o[0]):cur.delete(o[0]); setA(q,null,[...cur]);}
+          box.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x.querySelector("input").checked));
+        });
+        l.appendChild(i); l.appendChild(el("span",null,o[1])); if(i.checked)l.classList.add("sel"); box.appendChild(l);
+      });
+      c.appendChild(box);
+    } else if(q.type==="match"||q.type==="fields"||q.type==="mixed"){
+      const rows=el("div","rows");
+      const list=q.type==="match"?q.rows.map(r=>({lab:r,kind:"sel",choices:null})):(q.rows||q.fields);
+      list.forEach((f,i)=>{
+        const r=el("div","row"); r.appendChild(el("span","lab",f.lab));
+        let inp;
+        if(f.kind==="sel"){
+          inp=el("select"); inp.appendChild(new Option("Choose…",""));
+          (f.choices||shuffledChoices(q)).forEach(ch=>inp.appendChild(new Option(ch[1],ch[0])));
+          inp.value=a[i]||""; inp.addEventListener("change",()=>setA(q,i,inp.value));
+        } else {
+          inp=el("input"); inp.type="text"; inp.placeholder=f.ph||""; inp.autocomplete="off"; inp.spellcheck=false; if(f.short)inp.className="short";
+          inp.value=a[i]||""; inp.addEventListener("input",()=>setA(q,i,inp.value));
+        }
+        inp.dataset.i=i; r.appendChild(inp); r.appendChild(el("span","mark")); rows.appendChild(r);
+      });
+      c.appendChild(rows);
+    } else if(q.type==="tree"){
+      c.appendChild(el("div",null,chips(q.keys)));
+      const sc=el("div","scrollx"), tb=el("div","tb"); const Y=[34,96,158,220];
+      let svg='<svg viewBox="0 0 100 270" preserveAspectRatio="none">';
+      const pos=i=>{const L=Math.floor(Math.log2(i+1)), p=i+1-(1<<L); return [(p+0.5)/(1<<L)*100,Y[L]];};
+      for(let i=1;i<15;i++){const A=pos(Math.floor((i-1)/2)),B=pos(i); svg+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#2c3857" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="5 5"/>`;}
+      tb.innerHTML=svg+'</svg>';
+      for(let i=0;i<15;i++){const p=pos(i); const inp=el("input"); inp.type="text"; inp.inputMode="numeric"; inp.maxLength=3; inp.autocomplete="off"; inp.style.left=p[0]+"%"; inp.style.top=(p[1]-19)+"px"; inp.value=a[i]||""; inp.dataset.i=i; inp.setAttribute("aria-label","tree position "+i);
+        inp.addEventListener("input",()=>setA(q,i,inp.value)); tb.appendChild(inp);}
+      sc.appendChild(tb); c.appendChild(sc);
+      c.appendChild(el("p","hint","The top circle is the root. Smaller keys go left, bigger keys go right."));
+    } else if(q.type==="table"){
+      c.appendChild(el("div",null,chips(q.keys)));
+      const sc=el("div","scrollx"), ht=el("div","ht");
+      for(let i=0;i<q.size;i++){const cell=el("div","cell"); const inp=el("input"); inp.type="text"; inp.inputMode="numeric"; inp.maxLength=3; inp.autocomplete="off"; inp.value=a[i]||""; inp.dataset.i=i; inp.setAttribute("aria-label","cell "+i);
+        inp.addEventListener("input",()=>setA(q,i,inp.value)); cell.appendChild(inp); cell.appendChild(el("div","idx","["+i+"]")); ht.appendChild(cell);}
+      sc.appendChild(ht); c.appendChild(sc);
+      c.appendChild(el("p","hint","If a cell is taken, try the next one. After cell 10, wrap around to cell 0."));
+    }
+    c.appendChild(el("div","fb"));
+    root.appendChild(c);
+  });
+}
+
+function answered(q){const a=S.ans[q.id]; if(a===undefined)return false; if(typeof a==="string")return a!==""; if(q.type==="multi"||q.type==="tree"||q.type==="table")return a.some(x=>String(x).trim()!==""); return a.every(x=>String(x).trim()!=="");}
+function progress(){const k=Q.filter(answered).length; $("progTxt").textContent=k+" of "+Q.length+" answered"; $("progBar").style.width=(k/Q.length*100)+"%";}
+
+/* ---------- lock / unlock key ---------- */
+function fnv(s){let h=0x811c9dc5; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,0x01000193);} return h>>>0;}
+function stream(seed){let a=seed>>>0; return ()=>{a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)&255;};}
+function unlock(pass){
+  try{
+    const raw=atob(LOCKED), out=new Uint8Array(raw.length), r1=stream(fnv(pass)), r2=stream(fnv(pass.split("").reverse().join("")+"#286"));
+    for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i)^r1()^r2();
+    const txt=new TextDecoder().decode(out);
+    if(txt.slice(0,6)!=="OK286|") return null;
+    return JSON.parse(txt.slice(6));
+  }catch(e){return null;}
+}
+
+/* ---------- grading ---------- */
+const nums=s=>(String(s).match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+function okField(kind,given,want){
+  given=String(given==null?"":given).trim();
+  if(given==="")return false;
+  if(kind==="sel")return given===want;
+  if(kind==="word")return given.toLowerCase().replace(/[^a-z]/g,"")===want;
+  if(kind==="num"){const g=nums(given.replace(/^\./,"0.")); return g.length===1&&Math.abs(g[0]-want)<0.011;}
+  if(kind==="seq"){const g=nums(given); return g.length===want.length&&g.every((x,i)=>x===want[i]);}
+  return false;
+}
+function gradeQ(q,key){
+  const a=getA(q), k=key.a[q.id]; let frac=0, marks=null, show="";
+  if(q.type==="mc"){frac=a===k?1:0; show=q.opts.find(o=>o[0]===k)[1];}
+  else if(q.type==="multi"){const hit=a.filter(x=>k.includes(x)).length, bad=a.length-hit; frac=Math.max(0,hit-bad)/k.length; show=q.opts.filter(o=>k.includes(o[0])).map(o=>o[1]).join("; ");}
+  else if(q.type==="match"||q.type==="fields"||q.type==="mixed"){
+    const list=q.type==="match"?q.rows.map(()=>({kind:"sel",choices:q.choices})):(q.rows||q.fields);
+    marks=list.map((f,i)=>okField(f.kind,a[i],k[i]));
+    const w=q.w||list.map(()=>1), tot=w.reduce((x,y)=>x+y,0);
+    frac=marks.reduce((s,m,i)=>s+(m?w[i]:0),0)/tot;
+    show=list.map((f,i)=>f.kind==="sel"?f.choices.find(c=>c[0]===k[i])[1].replace(/:.*/,""):Array.isArray(k[i])?k[i].join(" "):k[i]).join("  |  ");
+  } else {
+    const norm=x=>{const g=nums(x); return g.length?String(g[0]):"";};
+    marks=k.map((w,i)=>(norm(a[i])===""&&w==="")?null:norm(a[i])===String(w));
+    const need=k.filter(w=>w!=="").length, hit=k.filter((w,i)=>w!==""&&marks[i]===true).length, extra=k.filter((w,i)=>w===""&&marks[i]===false).length;
+    frac=Math.max(0,hit-extra)/need;
+    show=q.type==="table"?k.map((w,i)=>w===""?null:"["+i+"]="+w).filter(Boolean).join("  "):
+      "level 0: "+k[0]+" · level 1: "+k.slice(1,3).join(" ")+" · level 2: "+k.slice(3,7).join(" ")+" · level 3: "+(k[12]||"")+" (right child of 60)";
+  }
+  return {earned:Math.round(frac*q.pts*100)/100,marks,show};
+}
+function showGrade(key){
+  let total=0, pa=0, pb=0;
+  Q.forEach(q=>{
+    const g=gradeQ(q,key), c=$(q.id); total+=g.earned; if(q.part==="A")pa+=g.earned; else pb+=g.earned;
+    c.classList.add("graded");
+    const cls=g.earned===q.pts?"full":g.earned>0?"part":"zero";
+    c.querySelector(".fb").innerHTML=`<div class="score ${cls}">${g.earned===q.pts?"✓":g.earned>0?"◐":"✗"} ${g.earned} / ${q.pts} points</div><p class="exp"><b>Correct answer:</b> ${g.show}</p><p class="exp">${key.e[q.id]}</p>`;
+    if(q.type==="mc"||q.type==="multi"){const k=key.a[q.id]; c.querySelectorAll(".opt").forEach(o=>{const isK=q.type==="mc"?o.dataset.k===k:k.includes(o.dataset.k); const ch=o.querySelector("input").checked; if(isK)o.classList.add("right"); else if(ch)o.classList.add("wrong");});}
+    else if(g.marks){
+      if(q.type==="tree"||q.type==="table") c.querySelectorAll("input").forEach(i=>{const m=g.marks[+i.dataset.i]; if(m===true)i.classList.add("ok"); else if(m===false)i.classList.add("no");});
+      else c.querySelectorAll(".row").forEach((r,i)=>{const m=r.querySelector(".mark"); m.textContent=g.marks[i]?"✓":"✗"; m.className="mark "+(g.marks[i]?"ok":"no");});
+    }
+  });
+  total=Math.round(total*10)/10; pa=Math.round(pa*10)/10; pb=Math.round(pb*10)/10;
+  $("resName").textContent=S.name; $("resScore").textContent=total+" / 100";
+  $("resBreak").textContent="Part A (Binary Trees): "+pa+" / 50   ·   Part B (Hash Tables): "+pb+" / 50";
+  $("phScore").textContent=total+" / 100";
+  $("gradePanel").style.display="none"; $("resultPanel").style.display="block";
+  $("statusPill").textContent="Graded: "+total+" / 100"; $("statusPill").style.color="var(--good)";
+}
+
+/* ---------- flow ---------- */
+function cleanName(v){return v.replace(/\s+/g," ").trim();}
+function nameProblem(v){
+  if(!v)return "Enter your last name first.";
+  if(/\d/.test(v))return "Last name only. No ID numbers.";
+  if(!/^[\p{L}][\p{L}' \-]*$/u.test(v))return "Use letters only.";
+  return "";
+}
+function lock(){
+  document.querySelectorAll("#quiz input,#quiz select,#lastName").forEach(i=>i.disabled=true);
+  $("submitCard").style.display="none"; $("gradePanel").style.display="block";
+  $("statusPill").textContent="Submitted, waiting for grade";
+  $("phName").textContent=S.name; $("phTime").textContent=S.submitted;
+}
+$("lastName").value=S.name;
+$("lastName").addEventListener("input",e=>{S.name=cleanName(e.target.value); $("nameErr").textContent=/\d/.test(S.name)?"Last name only. No ID numbers.":""; $("phName").textContent=S.name; save();});
+$("submitBtn").addEventListener("click",()=>{
+  const p=nameProblem(S.name);
+  if(p){$("nameErr").textContent=p; $("submitErr").textContent=p; $("lastName").focus(); window.scrollTo({top:0}); return;}
+  $("submitErr").textContent="";
+  const missing=Q.filter(q=>!answered(q)).map(q=>"Q"+q.n);
+  $("modalTxt").innerHTML=(missing.length?"<b style='color:var(--warn)'>Not finished: "+missing.join(", ")+".</b><br>":"All questions are answered.<br>")+"After you submit, you cannot change your answers.";
+  $("modal").classList.add("on");
+});
+$("modalNo").addEventListener("click",()=>$("modal").classList.remove("on"));
+$("modalYes").addEventListener("click",()=>{$("modal").classList.remove("on"); S.submitted=new Date().toLocaleString(); save(); lock(); $("gradePanel").scrollIntoView();});
+function tryGrade(){
+  const key=unlock($("pass").value.trim().toUpperCase());
+  $("pass").value="";
+  if(!key){$("passErr").textContent="Wrong passcode."; return;}
+  $("passErr").textContent=""; S.graded=true; save(); window.__key=key; showGrade(key); $("resultPanel").scrollIntoView();
+}
+$("gradeBtn").addEventListener("click",tryGrade);
+$("pass").addEventListener("keydown",e=>{if(e.key==="Enter")tryGrade();});
+$("pdfBtn1").addEventListener("click",()=>window.print());
+$("pdfBtn2").addEventListener("click",()=>window.print());
+
+render(); progress();
+$("phName").textContent=S.name;
+if(S.submitted) lock();
+</script>
+</body>
+</html>
